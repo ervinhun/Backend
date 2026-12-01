@@ -213,6 +213,37 @@ public class AuthEndpointsTests : DatabaseTest
     }
 
     [Fact]
+    public async Task NotificationsEnabled_IsSavedOnTheAccount_AndSeenFromAnotherDevice()
+    {
+        var email = $"{Guid.NewGuid():N}@example.com";
+        var phone = await RegisterAsync(email);
+        Assert.True(phone.User.NotificationsEnabled);
+
+        var off = await SendJsonAsync(HttpMethod.Put, "/api/auth/notificationsenabled", phone.AccessToken, new { enabled = false });
+        Assert.Equal(HttpStatusCode.OK, off.StatusCode);
+        Assert.False((await off.Content.ReadFromJsonAsync<UserDto>())!.NotificationsEnabled);
+
+        var tablet = (await (await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "correct-horse" }))
+            .Content.ReadFromJsonAsync<AuthResponse>())!;
+        Assert.False(tablet.User.NotificationsEnabled);
+
+        await SendJsonAsync(HttpMethod.Put, "/api/auth/notificationsenabled", tablet.AccessToken, new { enabled = true });
+        var me = await (await SendJsonAsync(HttpMethod.Get, "/api/auth/me", phone.AccessToken)).Content.ReadFromJsonAsync<UserDto>();
+        Assert.True(me!.NotificationsEnabled);
+    }
+
+    [Fact]
+    public async Task NotificationsEnabled_MissingBody_Is400_WithoutToken_Is401()
+    {
+        var auth = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SendJsonAsync(HttpMethod.Put, "/api/auth/notificationsenabled", auth.AccessToken, new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            await SendAsync(HttpMethod.Put, "/api/auth/notificationsenabled", null));
+    }
+
+    [Fact]
     public async Task ChangeEmail_LoginWorksWithNewEmail_TakenEmailIs409_WrongPasswordIs403()
     {
         var email = $"{Guid.NewGuid():N}@example.com";

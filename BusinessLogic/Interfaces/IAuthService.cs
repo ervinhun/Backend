@@ -16,6 +16,8 @@ public interface IAuthService
 
     Task<UserDto> ChangeDisplayNameAsync(Guid userId, ChangeDisplayNameRequest request, CancellationToken ct = default);
 
+    Task<UserDto> SetNotificationsEnabledAsync(Guid userId, SetNotificationsEnabledRequest request, CancellationToken ct = default);
+
     /// <summary>Password accounts only; the current password must match.</summary>
     Task<UserDto> ChangeEmailAsync(Guid userId, ChangeEmailRequest request, CancellationToken ct = default);
 

@@ -143,6 +143,12 @@ public class AuthService(
         return await GetUserAsync(userId, ct);
     }
 
+    public async Task<UserDto> SetNotificationsEnabledAsync(Guid userId, SetNotificationsEnabledRequest request, CancellationToken ct = default)
+    {
+        await users.SetNotificationsEnabledAsync(userId, request.Enabled!.Value, ct);
+        return await GetUserAsync(userId, ct);
+    }
+
     public async Task<UserDto> ChangeEmailAsync(Guid userId, ChangeEmailRequest request, CancellationToken ct = default)
     {
         var user = await RequirePasswordAsync(userId, request.CurrentPassword, ct);

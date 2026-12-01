@@ -23,6 +23,8 @@ public interface IUserRepository
     /// <summary>Throws <see cref="DataAccess.Exceptions.DuplicateKeyException"/> if another account holds the email.</summary>
     Task SetEmailAsync(Guid id, string email, CancellationToken ct = default);
 
+    Task SetNotificationsEnabledAsync(Guid id, bool enabled, CancellationToken ct = default);
+
     Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default);
 
     /// <summary>Links an external login to an existing user.</summary>
