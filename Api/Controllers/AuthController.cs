@@ -43,6 +43,44 @@ public class AuthController(IAuthService authService) : ControllerBase
         return await authService.GetUserAsync(userId, ct);
     }
 
+    private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+    // AppJwtBearerEvents makes sure sid is a GUID of a live session, so this can't fail behind [Authorize].
+    private Guid CurrentSessionId => Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sid)!);
+
+    [HttpPut(nameof(DisplayName))]
+    [Authorize]
+    public async Task<ActionResult<UserDto>> DisplayName(ChangeDisplayNameRequest request, CancellationToken ct) =>
+        await authService.ChangeDisplayNameAsync(CurrentUserId, request, ct);
+
+    [HttpPut(nameof(Email))]
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    public async Task<ActionResult<UserDto>> Email(ChangeEmailRequest request, CancellationToken ct) =>
+        await authService.ChangeEmailAsync(CurrentUserId, request, ct);
+
+    [HttpPut(nameof(Password))]
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    public async Task<IActionResult> Password(ChangePasswordRequest request, CancellationToken ct)
+    {
+        await authService.ChangePasswordAsync(CurrentUserId, CurrentSessionId, request, ct);
+        return NoContent();
+    }
+
+    [HttpGet(nameof(Sessions))]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<SessionResponse>>> Sessions(CancellationToken ct) =>
+        Ok(await authService.GetSessionsAsync(CurrentUserId, CurrentSessionId, ct));
+
+    [HttpDelete("Sessions/{id:guid}")]
+    [Authorize]
+    public async Task<IActionResult> LogoutSession(Guid id, CancellationToken ct)
+    {
+        await authService.LogoutSessionAsync(CurrentUserId, id, ct);
+        return NoContent();
+    }
+
     /// <summary>Gets a new access token (and refresh token) without signing in again.</summary>
     [HttpPost(nameof(Refresh))]
     [AllowAnonymous]

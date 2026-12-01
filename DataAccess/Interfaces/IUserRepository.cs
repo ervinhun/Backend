@@ -18,6 +18,13 @@ public interface IUserRepository
     /// <summary>Inserts the user together with any entries in <see cref="User.Logins"/>.</summary>
     Task<User> AddAsync(User user, CancellationToken ct = default);
 
+    Task SetDisplayNameAsync(Guid id, string displayName, CancellationToken ct = default);
+
+    /// <summary>Throws <see cref="DataAccess.Exceptions.DuplicateKeyException"/> if another account holds the email.</summary>
+    Task SetEmailAsync(Guid id, string email, CancellationToken ct = default);
+
+    Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default);
+
     /// <summary>Links an external login to an existing user.</summary>
     Task AddLoginAsync(UserLogin login, CancellationToken ct = default);
 }

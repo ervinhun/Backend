@@ -184,6 +184,121 @@ public class AuthEndpointsTests : DatabaseTest
         Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
     }
 
+    private async Task<HttpResponseMessage> SendJsonAsync(HttpMethod method, string url, string token, object? body = null)
+    {
+        var request = new HttpRequestMessage(method, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (body is not null)
+            request.Content = JsonContent.Create(body);
+        return await _client.SendAsync(request);
+    }
+
+    private async Task<AuthResponse> RegisterAsync(string email) =>
+        (await (await _client.PostAsJsonAsync("/api/auth/register", RegisterBody(email))).Content.ReadFromJsonAsync<AuthResponse>())!;
+
+    [Fact]
+    public async Task ChangeDisplayName_ReturnsUpdatedUser()
+    {
+        var auth = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+
+        var response = await SendJsonAsync(HttpMethod.Put, "/api/auth/displayname", auth.AccessToken, new { displayName = "Bea" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var user = await response.Content.ReadFromJsonAsync<UserDto>();
+        Assert.Equal("Bea", user!.DisplayName);
+        Assert.Equal("password", user.AuthProvider);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await SendJsonAsync(HttpMethod.Put, "/api/auth/displayname", auth.AccessToken, new { displayName = "" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangeEmail_LoginWorksWithNewEmail_TakenEmailIs409_WrongPasswordIs403()
+    {
+        var email = $"{Guid.NewGuid():N}@example.com";
+        var other = $"{Guid.NewGuid():N}@example.com";
+        var auth = await RegisterAsync(email);
+        await RegisterAsync(other);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendJsonAsync(HttpMethod.Put, "/api/auth/email", auth.AccessToken,
+            new { email = $"{Guid.NewGuid():N}@example.com", currentPassword = "wrong-password" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await SendJsonAsync(HttpMethod.Put, "/api/auth/email", auth.AccessToken,
+            new { email = other, currentPassword = "correct-horse" })).StatusCode);
+
+        var changed = $"{Guid.NewGuid():N}@example.com";
+        Assert.Equal(HttpStatusCode.OK, (await SendJsonAsync(HttpMethod.Put, "/api/auth/email", auth.AccessToken,
+            new { email = changed, currentPassword = "correct-horse" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await _client.PostAsJsonAsync("/api/auth/login", new { email = changed, password = "correct-horse" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangePassword_KeepsThisSession_SignsOutOthers()
+    {
+        var email = $"{Guid.NewGuid():N}@example.com";
+        var phone = await RegisterAsync(email);
+        var tablet = (await (await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "correct-horse" }))
+            .Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        Assert.Equal(HttpStatusCode.NoContent, (await SendJsonAsync(HttpMethod.Put, "/api/auth/password", phone.AccessToken,
+            new { currentPassword = "correct-horse", newPassword = "battery-staple" })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, "/api/auth/me", phone.AccessToken));
+        Assert.Equal(HttpStatusCode.Unauthorized, await SendAsync(HttpMethod.Get, "/api/auth/me", tablet.AccessToken));
+        Assert.Equal(HttpStatusCode.OK,
+            (await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "battery-staple" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task ExternalAccount_CannotChangeEmailOrPassword()
+    {
+        var signIn = await _client.PostAsJsonAsync("/api/auth/externallogin",
+            new { provider = "google", idToken = IssueGoogleToken($"{Guid.NewGuid():N}@example.com") });
+        var auth = (await signIn.Content.ReadFromJsonAsync<AuthResponse>())!;
+        Assert.Equal("google", auth.User.AuthProvider);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendJsonAsync(HttpMethod.Put, "/api/auth/password", auth.AccessToken,
+            new { currentPassword = "x", newPassword = "battery-staple" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendJsonAsync(HttpMethod.Put, "/api/auth/email", auth.AccessToken,
+            new { email = $"{Guid.NewGuid():N}@example.com", currentPassword = "x" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sessions_ListThem_AndLogOutAnotherDevice()
+    {
+        var email = $"{Guid.NewGuid():N}@example.com";
+        var phone = await RegisterAsync(email);
+        var tablet = (await (await _client.PostAsJsonAsync("/api/auth/login",
+            new { email, password = "correct-horse", phoneModel = "iPad", platform = "ios" })).Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        var list = (await (await SendJsonAsync(HttpMethod.Get, "/api/auth/sessions", phone.AccessToken))
+            .Content.ReadFromJsonAsync<List<SessionResponse>>())!;
+        Assert.Equal(2, list.Count);
+        Assert.Single(list, s => s.IsCurrent);
+        var ipad = Assert.Single(list, s => s.DeviceName == "iPad");
+        Assert.Equal("ios", ipad.Platform);
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await SendJsonAsync(HttpMethod.Delete, $"/api/auth/sessions/{ipad.Id}", phone.AccessToken)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await SendAsync(HttpMethod.Get, "/api/auth/me", tablet.AccessToken));
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, "/api/auth/me", phone.AccessToken));
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await SendJsonAsync(HttpMethod.Delete, $"/api/auth/sessions/{ipad.Id}", phone.AccessToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sessions_OfAnotherUser_Cannot_BeLoggedOut()
+    {
+        var anna = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+        var bob = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+        var bobSession = (await (await SendJsonAsync(HttpMethod.Get, "/api/auth/sessions", bob.AccessToken))
+            .Content.ReadFromJsonAsync<List<SessionResponse>>())!.Single();
+
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await SendJsonAsync(HttpMethod.Delete, $"/api/auth/sessions/{bobSession.Id}", anna.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, "/api/auth/me", bob.AccessToken));
+    }
+
     private string IssueGoogleToken(string email)
     {
         var external = (FakeExternalTokenValidator)_factory.Services.GetRequiredService<IExternalTokenValidator>();

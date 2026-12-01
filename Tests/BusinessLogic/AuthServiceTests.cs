@@ -109,12 +109,18 @@ public class AuthServiceTests
     {
         await _service.RegisterAsync(new RegisterRequest
         {
-            Email = "anna@example.com", Password = "correct-horse", DisplayName = "Anna",
-            PhoneModel = " iPhone 15 Pro ", Platform = " ios ",
+            Email = "anna@example.com",
+            Password = "correct-horse",
+            DisplayName = "Anna",
+            PhoneModel = " iPhone 15 Pro ",
+            Platform = " ios ",
         });
         await _service.LoginAsync(new LoginRequest
         {
-            Email = "anna@example.com", Password = "correct-horse", PhoneModel = "Pixel 8", Platform = "android",
+            Email = "anna@example.com",
+            Password = "correct-horse",
+            PhoneModel = "Pixel 8",
+            Platform = "android",
         });
         await _service.LoginAsync(new LoginRequest { Email = "anna@example.com", Password = "correct-horse", Platform = "  " });
 
@@ -319,5 +325,100 @@ public class AuthServiceTests
     {
         await Assert.ThrowsAsync<UnauthorizedException>(() => _service.ExternalLoginAsync(
             new ExternalLoginRequest { Provider = AuthProviders.Google, IdToken = "forged" }));
+    }
+
+    [Fact]
+    public async Task ChangeDisplayName_TrimsAndSaves_BlankIsRejected()
+    {
+        var auth = await _service.RegisterAsync(Register());
+
+        var user = await _service.ChangeDisplayNameAsync(auth.User.Id, new ChangeDisplayNameRequest { DisplayName = " Bea " });
+
+        Assert.Equal("Bea", user.DisplayName);
+        await Assert.ThrowsAsync<BadRequestException>(() =>
+            _service.ChangeDisplayNameAsync(auth.User.Id, new ChangeDisplayNameRequest { DisplayName = "   " }));
+    }
+
+    [Fact]
+    public async Task ChangeEmail_NormalizesAndSaves()
+    {
+        var auth = await _service.RegisterAsync(Register());
+
+        var user = await _service.ChangeEmailAsync(auth.User.Id,
+            new ChangeEmailRequest { Email = " New@Example.com ", CurrentPassword = "correct-horse" });
+
+        Assert.Equal("new@example.com", user.Email);
+    }
+
+    [Fact]
+    public async Task ChangeEmail_WrongPassword_Forbidden_TakenEmail_Conflict()
+    {
+        var auth = await _service.RegisterAsync(Register());
+        await _service.RegisterAsync(Register("bob@example.com"));
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => _service.ChangeEmailAsync(auth.User.Id,
+            new ChangeEmailRequest { Email = "x@example.com", CurrentPassword = "wrong-password" }));
+        await Assert.ThrowsAsync<ConflictException>(() => _service.ChangeEmailAsync(auth.User.Id,
+            new ChangeEmailRequest { Email = "BOB@example.com", CurrentPassword = "correct-horse" }));
+    }
+
+    [Fact]
+    public async Task ChangePassword_NewOneWorks_OldDoesNot_OtherSessionsSignedOut()
+    {
+        var phone = await _service.RegisterAsync(Register());
+        _time.Advance(TimeSpan.FromMinutes(1));
+        var tablet = await _service.LoginAsync(new LoginRequest { Email = "anna@example.com", Password = "correct-horse" });
+        Assert.Equal(2, (await _service.GetSessionsAsync(phone.User.Id, Guid.Empty)).Count);
+        var keep = _sessions.All.OrderBy(s => s.LastSeenAt).First().Id;
+
+        await _service.ChangePasswordAsync(phone.User.Id, keep,
+            new ChangePasswordRequest { CurrentPassword = "correct-horse", NewPassword = "battery-staple" });
+
+        Assert.Equal(keep, Assert.Single(await _service.GetSessionsAsync(phone.User.Id, keep)).Id);
+        await Assert.ThrowsAsync<UnauthorizedException>(() => _service.RefreshAsync(new RefreshRequest { RefreshToken = tablet.RefreshToken }));
+        await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            _service.LoginAsync(new LoginRequest { Email = "anna@example.com", Password = "correct-horse" }));
+        await _service.LoginAsync(new LoginRequest { Email = "anna@example.com", Password = "battery-staple" });
+    }
+
+    [Fact]
+    public async Task ChangePassword_WrongCurrentPassword_Forbidden()
+    {
+        var auth = await _service.RegisterAsync(Register());
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => _service.ChangePasswordAsync(auth.User.Id, Guid.NewGuid(),
+            new ChangePasswordRequest { CurrentPassword = "nope-nope-nope", NewPassword = "battery-staple" }));
+    }
+
+    [Fact]
+    public async Task ChangeEmailAndPassword_ExternalAccount_Forbidden()
+    {
+        var id = (await _users.AddAsync(new User { Email = "g@example.com", AuthProvider = AuthProviders.Google })).Id;
+
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            _service.ChangeEmailAsync(id, new ChangeEmailRequest { Email = "h@example.com", CurrentPassword = "x" }));
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            _service.ChangePasswordAsync(id, Guid.NewGuid(), new ChangePasswordRequest { CurrentPassword = "x", NewPassword = "battery-staple" }));
+    }
+
+    [Fact]
+    public async Task Sessions_ListMarksCurrent_LogoutOnlyOwn()
+    {
+        var anna = await _service.RegisterAsync(new RegisterRequest
+        { Email = "anna@example.com", Password = "correct-horse", DisplayName = "Anna", PhoneModel = "Pixel", Platform = "android" });
+        var bob = await _service.RegisterAsync(Register("bob@example.com"));
+        var annaSession = _sessions.All.First(s => s.UserId == anna.User.Id).Id;
+        var bobSession = _sessions.All.First(s => s.UserId == bob.User.Id).Id;
+
+        var list = await _service.GetSessionsAsync(anna.User.Id, annaSession);
+        var only = Assert.Single(list);
+        Assert.True(only.IsCurrent);
+        Assert.Equal("Pixel", only.DeviceName);
+        Assert.Equal("android", only.Platform);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _service.LogoutSessionAsync(anna.User.Id, bobSession));
+        await _service.LogoutSessionAsync(anna.User.Id, annaSession);
+        Assert.Empty(await _service.GetSessionsAsync(anna.User.Id, annaSession));
+        await Assert.ThrowsAsync<NotFoundException>(() => _service.LogoutSessionAsync(anna.User.Id, annaSession));
     }
 }

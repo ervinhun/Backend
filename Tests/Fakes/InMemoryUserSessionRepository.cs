@@ -37,6 +37,18 @@ public class InMemoryUserSessionRepository : IUserSessionRepository
         }
     }
 
+    public Task<IReadOnlyList<UserSession>> ListSignedInAsync(Guid userId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<UserSession>>(_sessions.Values
+            .Where(d => d.UserId == userId && d.DeletedAt is null)
+            .OrderByDescending(d => d.LastSeenAt ?? d.CreatedAt).ToList());
+
+    public Task SignOutOthersAsync(Guid userId, Guid keepSessionId, DateTimeOffset now, CancellationToken ct = default)
+    {
+        foreach (var d in _sessions.Values.Where(d => d.UserId == userId && d.Id != keepSessionId))
+            SignOutAsync(d.Id, now, ct);
+        return Task.CompletedTask;
+    }
+
     public Task<bool> IsSignedInAsync(Guid sessionId, Guid userId, CancellationToken ct = default) =>
         Task.FromResult(_sessions.TryGetValue(sessionId, out var d) && d.UserId == userId && d.DeletedAt is null);
 
