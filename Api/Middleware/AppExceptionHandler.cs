@@ -15,6 +15,7 @@ public class AppExceptionHandler(IProblemDetailsService problemDetails, ILogger<
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
+            FeatureNotEnabledException => (StatusCodes.Status403Forbidden, "Feature not enabled"),
             NotFoundException =>(StatusCodes.Status404NotFound, "Not found"),
             GoneException => (StatusCodes.Status410Gone, "Gone"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
