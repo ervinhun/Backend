@@ -14,6 +14,7 @@ public class NotificationItemsService(
     INotificationSettingsRepository settings,
     IItemRepository items,
     IFridgeRepository fridges,
+    IUserRepository users,
     TimeProvider timeProvider
 ) : INotificationItemsService
 {
@@ -31,15 +32,19 @@ public class NotificationItemsService(
         var config = stored?.Settings ?? new FridgeNotificationSettings();
         var picked = stored?.RecipientUserIds ?? [];
 
+        // The user turned reminders off on one of their devices; a freshly signed-in one must respect that too.
+        var enabled = (await users.GetByIdAsync(userId, ct))?.NotificationsEnabled ?? false;
+
         var active = await items.GetForFridgeAsync(fridgeId, ItemStatus.Active, ct: ct);
-        var visible = config.RecipientsScope switch
-        {
-            RecipientsScope.AllMembers => active,
-            RecipientsScope.AdderAndOwners => active
-                .Where(i => member.IsOwner || i.AddedByUserId == userId)
-                .ToList(),
-            _ => picked.Contains(userId) ? active : [],
-        };
+        var visible = !enabled ? []
+            : config.RecipientsScope switch
+            {
+                RecipientsScope.AllMembers => active,
+                RecipientsScope.AdderAndOwners => active
+                    .Where(i => member.IsOwner || i.AddedByUserId == userId)
+                    .ToList(),
+                _ => picked.Contains(userId) ? active : [],
+            };
 
         return new NotificationItemsResponse
         {

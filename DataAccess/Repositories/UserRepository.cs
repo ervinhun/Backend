@@ -60,6 +60,10 @@ public class UserRepository(AppDbContext db) : IUserRepository
         }
     }
 
+    public Task SetNotificationsEnabledAsync(Guid id, bool enabled, CancellationToken ct = default) =>
+        db.Users.Where(u => u.Id == id && u.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.NotificationsEnabled, enabled), ct);
+
     public Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default) =>
         db.Users.Where(u => u.Id == id && u.DeletedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, passwordHash), ct);

@@ -77,6 +77,12 @@ public class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    public Task SetNotificationsEnabledAsync(Guid id, bool enabled, CancellationToken ct = default)
+    {
+        if (_users.TryGetValue(id, out var u)) u.NotificationsEnabled = enabled;
+        return Task.CompletedTask;
+    }
+
     public Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default)
     {
         if (_users.TryGetValue(id, out var u)) u.PasswordHash = passwordHash;

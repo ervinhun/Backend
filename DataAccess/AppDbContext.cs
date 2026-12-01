@@ -36,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             user.Property(u => u.AuthProvider).HasColumnName("auth_provider").IsRequired();
             user.Property(u => u.DefaultDisplayName).HasColumnName("default_display_name").IsRequired();
             user.Property(u => u.Locale).HasColumnName("locale").IsRequired();
+            user.Property(u => u.NotificationsEnabled).HasColumnName("notifications_enabled");
             user.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             // Bumped server-side by the trg_users_updated_at trigger.
             user.Property(u => u.UpdatedAt).HasColumnName("updated_at")

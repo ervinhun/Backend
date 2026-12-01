@@ -53,6 +53,12 @@ public class AuthController(IAuthService authService) : ControllerBase
     public async Task<ActionResult<UserDto>> DisplayName(ChangeDisplayNameRequest request, CancellationToken ct) =>
         await authService.ChangeDisplayNameAsync(CurrentUserId, request, ct);
 
+    /// <summary>The user's notifications on/off switch, kept on the account so every device sees it.</summary>
+    [HttpPut(nameof(NotificationsEnabled))]
+    [Authorize]
+    public async Task<ActionResult<UserDto>> NotificationsEnabled(SetNotificationsEnabledRequest request, CancellationToken ct) =>
+        await authService.SetNotificationsEnabledAsync(CurrentUserId, request, ct);
+
     [HttpPut(nameof(Email))]
     [Authorize]
     [EnableRateLimiting(RateLimitPolicies.Auth)]

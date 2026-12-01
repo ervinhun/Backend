@@ -296,6 +296,56 @@
         }
       }
     },
+    "/api/Auth/NotificationsEnabled": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "NotificationsEnabled",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNotificationsEnabledRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNotificationsEnabledRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNotificationsEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Auth/Email": {
       "put": {
         "tags": [
@@ -435,6 +485,39 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Auth/Account": {
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -2264,6 +2347,25 @@
           }
         }
       },
+      "DeleteAccountRequest": {
+        "required": [
+          "confirmation"
+        ],
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "maxLength": 32,
+            "type": "string"
+          },
+          "currentPassword": {
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DispatchedItem": {
         "required": [
           "stage"
@@ -2937,6 +3039,20 @@
           }
         }
       },
+      "SetNotificationsEnabledRequest": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "SyncItemRequest": {
         "required": [
           "storage",
@@ -3092,7 +3208,8 @@
           "email",
           "displayName",
           "locale",
-          "authProvider"
+          "authProvider",
+          "notificationsEnabled"
         ],
         "type": "object",
         "properties": {
@@ -3111,6 +3228,9 @@
           },
           "authProvider": {
             "type": "string"
+          },
+          "notificationsEnabled": {
+            "type": "boolean"
           }
         }
       }
