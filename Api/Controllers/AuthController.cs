@@ -81,6 +81,16 @@ public class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Permanently erases the signed-in user's account and signs out all their devices.</summary>
+    [HttpDelete(nameof(Account))]
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    public async Task<IActionResult> Account(DeleteAccountRequest request, CancellationToken ct)
+    {
+        await authService.DeleteAccountAsync(CurrentUserId, request, ct);
+        return NoContent();
+    }
+
     /// <summary>Gets a new access token (and refresh token) without signing in again.</summary>
     [HttpPost(nameof(Refresh))]
     [AllowAnonymous]

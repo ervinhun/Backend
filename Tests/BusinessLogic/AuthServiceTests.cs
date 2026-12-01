@@ -421,4 +421,34 @@ public class AuthServiceTests
         Assert.Empty(await _service.GetSessionsAsync(anna.User.Id, annaSession));
         await Assert.ThrowsAsync<NotFoundException>(() => _service.LogoutSessionAsync(anna.User.Id, annaSession));
     }
+
+    [Fact]
+    public async Task DeleteAccount_WrongWordOrPassword_ChangesNothing()
+    {
+        var anna = await _service.RegisterAsync(Register());
+
+        await Assert.ThrowsAsync<BadRequestException>(() => _service.DeleteAccountAsync(anna.User.Id,
+            new DeleteAccountRequest { Confirmation = "yes", CurrentPassword = "correct-horse" }));
+        await Assert.ThrowsAsync<ForbiddenException>(() => _service.DeleteAccountAsync(anna.User.Id,
+            new DeleteAccountRequest { Confirmation = "DELETE", CurrentPassword = "nope" }));
+        Assert.Null(Assert.Single(_users.All).DeletedAt);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_AnonymisesTheUser_UnlessTheyOwnASharedFridge()
+    {
+        var anna = await _service.RegisterAsync(Register());
+        var request = new DeleteAccountRequest { Confirmation = " DELETE ", CurrentPassword = "correct-horse" };
+
+        _users.OwnsSharedFridge = true;
+        await Assert.ThrowsAsync<ConflictException>(() => _service.DeleteAccountAsync(anna.User.Id, request));
+        Assert.Null(Assert.Single(_users.All).DeletedAt);
+
+        _users.OwnsSharedFridge = false;
+        await _service.DeleteAccountAsync(anna.User.Id, request);
+        var stored = Assert.Single(_users.All);
+        Assert.NotNull(stored.DeletedAt);
+        Assert.DoesNotContain("anna", stored.Email);
+        Assert.Null(stored.PasswordHash);
+    }
 }

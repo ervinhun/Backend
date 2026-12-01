@@ -64,6 +64,55 @@ public class UserRepository(AppDbContext db) : IUserRepository
         db.Users.Where(u => u.Id == id && u.DeletedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, passwordHash), ct);
 
+    public async Task<DeleteAccountStatus> DeleteAccountAsync(Guid id, DateTimeOffset now, CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // Same lock as creating a fridge, so one can't be created or joined while the account goes.
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM users WHERE id = {id} FOR UPDATE", ct);
+
+        var owned = await db.FridgeMembers
+            .Where(m => m.UserId == id && m.IsOwner)
+            .Select(m => m.FridgeId)
+            .ToListAsync(ct);
+        if (await db.FridgeMembers.AnyAsync(m => owned.Contains(m.FridgeId) && m.UserId != id, ct))
+            return DeleteAccountStatus.OwnsSharedFridge;
+
+        await FridgeDeletion.SoftDeleteAsync(db, owned, now, ct);
+
+        // IgnoreQueryFilters: memberships already left or expired also hold the name.
+        await db.FridgeMembers.IgnoreQueryFilters()
+            .Where(m => m.UserId == id)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.DisplayName, (string?)null)
+                .SetProperty(m => m.DeletedAt, m => m.DeletedAt ?? now), ct);
+        await db.UserLogins
+            .Where(l => l.UserId == id && l.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(l => l.ProviderUserId, string.Empty)
+                .SetProperty(l => l.IsActive, false)
+                .SetProperty(l => l.DeletedAt, now), ct);
+        await db.UserSessions
+            .Where(d => d.UserId == id && d.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(d => d.DeletedAt, now)
+                .SetProperty(d => d.IsActive, false)
+                .SetProperty(d => d.PushToken, (string?)null)
+                .SetProperty(d => d.PhoneModel, (string?)null)
+                .SetProperty(d => d.RefreshTokenHash, (string?)null)
+                .SetProperty(d => d.RefreshTokenExpiresAt, (DateTimeOffset?)null), ct);
+        // The real email is replaced, so it is free to sign up with again.
+        await db.Users.Where(u => u.Id == id && u.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(u => u.Email, $"deleted-{id:N}@deleted.invalid")
+                .SetProperty(u => u.DefaultDisplayName, string.Empty)
+                .SetProperty(u => u.PasswordHash, (string?)null)
+                .SetProperty(u => u.DeletedAt, now), ct);
+
+        await transaction.CommitAsync(ct);
+        return DeleteAccountStatus.Deleted;
+    }
+
     private async Task SaveAsync(string duplicateMessage, CancellationToken ct)
     {
         try

@@ -47,6 +47,22 @@ public class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    /// <summary>Set to make <see cref="DeleteAccountAsync"/> refuse, as if the user owned a shared fridge.</summary>
+    public bool OwnsSharedFridge { get; set; }
+
+    public Task<DeleteAccountStatus> DeleteAccountAsync(Guid id, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (OwnsSharedFridge) return Task.FromResult(DeleteAccountStatus.OwnsSharedFridge);
+        if (_users.TryGetValue(id, out var u))
+        {
+            u.Email = $"deleted-{id:N}@deleted.invalid";
+            u.DefaultDisplayName = string.Empty;
+            u.PasswordHash = null;
+            u.DeletedAt = now;
+        }
+        return Task.FromResult(DeleteAccountStatus.Deleted);
+    }
+
     public Task SetDisplayNameAsync(Guid id, string displayName, CancellationToken ct = default)
     {
         if (_users.TryGetValue(id, out var u)) u.DefaultDisplayName = displayName;

@@ -222,6 +222,24 @@ public class AuthService(
         return CreateResponse(user, session.Id, refresh);
     }
 
+    public async Task DeleteAccountAsync(Guid userId, DeleteAccountRequest request, CancellationToken ct = default)
+    {
+        if (request.Confirmation.Trim() != DeleteAccountRequest.ConfirmationWord)
+            throw new BadRequestException($"Type {DeleteAccountRequest.ConfirmationWord} to confirm.");
+
+        var user = await users.GetByIdAsync(userId, ct)
+            ?? throw new NotFoundException("User not found.");
+        if (user.PasswordHash is not null)
+        {
+            if (string.IsNullOrEmpty(request.CurrentPassword)
+                || passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword) == PasswordVerificationResult.Failed)
+                throw new ForbiddenException("The current password is incorrect.");
+        }
+
+        if (await users.DeleteAccountAsync(userId, timeProvider.GetUtcNow(), ct) == DeleteAccountStatus.OwnsSharedFridge)
+            throw new ConflictException("You own a fridge that others use. Delete it or remove the other members first.");
+    }
+
     public Task LogoutAsync(Guid sessionId, CancellationToken ct = default) =>
         sessions.SignOutAsync(sessionId, timeProvider.GetUtcNow(), ct);
 
