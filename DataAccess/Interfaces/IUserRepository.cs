@@ -27,4 +27,11 @@ public interface IUserRepository
 
     /// <summary>Links an external login to an existing user.</summary>
     Task AddLoginAsync(UserLogin login, CancellationToken ct = default);
+
+    /// <summary>
+    /// Erases the account: fridges only this user is in are deleted, they leave the others, and their email,
+    /// name, password, logins and devices are wiped. The row stays, anonymised, as items and fridges point to it.
+    /// Returns <see cref="DeleteAccountStatus.OwnsSharedFridge"/> and changes nothing if they own a fridge with other members.
+    /// </summary>
+    Task<DeleteAccountStatus> DeleteAccountAsync(Guid id, DateTimeOffset now, CancellationToken ct = default);
 }

@@ -35,4 +35,10 @@ public interface IAuthService
     /// user's other sessions stay signed in.
     /// </summary>
     Task LogoutAsync(Guid sessionId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Erases the account after the user typed the confirmation word (and their password, for password accounts).
+    /// 409 if they own a fridge other people use: they must delete it or remove the members first.
+    /// </summary>
+    Task DeleteAccountAsync(Guid userId, DeleteAccountRequest request, CancellationToken ct = default);
 }

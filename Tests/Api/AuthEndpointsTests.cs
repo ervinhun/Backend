@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using BusinessLogic.Dtos.Auth;
+using BusinessLogic.Dtos.Fridge;
 using BusinessLogic.Interfaces;
 using DataAccess;
 using DataAccess.Entities;
@@ -246,6 +247,56 @@ public class AuthEndpointsTests : DatabaseTest
         Assert.Equal(HttpStatusCode.Unauthorized, await SendAsync(HttpMethod.Get, "/api/auth/me", tablet.AccessToken));
         Assert.Equal(HttpStatusCode.OK,
             (await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "battery-staple" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_NeedsTheWordAndThePassword()
+    {
+        var auth = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendJsonAsync(HttpMethod.Delete, "/api/auth/account", auth.AccessToken,
+            new { confirmation = "delete me", currentPassword = "correct-horse" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendJsonAsync(HttpMethod.Delete, "/api/auth/account", auth.AccessToken,
+            new { confirmation = "DELETE", currentPassword = "wrong-password" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, "/api/auth/me", auth.AccessToken));
+    }
+
+    [Fact]
+    public async Task DeleteAccount_ErasesIt_SignsOutAndFreesTheEmail()
+    {
+        var email = $"{Guid.NewGuid():N}@example.com";
+        var auth = await RegisterAsync(email);
+        var fridge = await SendJsonAsync(HttpMethod.Post, "/api/fridges", auth.AccessToken, new { name = "Home" });
+        Assert.Equal(HttpStatusCode.Created, fridge.StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await SendJsonAsync(HttpMethod.Delete, "/api/auth/account", auth.AccessToken,
+            new { confirmation = "DELETE", currentPassword = "correct-horse" })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await SendAsync(HttpMethod.Get, "/api/auth/me", auth.AccessToken));
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "correct-horse" })).StatusCode);
+        // The old address is free again.
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync("/api/auth/register", RegisterBody(email))).StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_OwnerOfASharedFridgeIs409_MemberJustLeaves()
+    {
+        var owner = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+        var guest = await RegisterAsync($"{Guid.NewGuid():N}@example.com");
+        var fridge = (await (await SendJsonAsync(HttpMethod.Post, "/api/fridges", owner.AccessToken, new { name = "Home" }))
+            .Content.ReadFromJsonAsync<FridgeResponse>())!;
+        Assert.Equal(HttpStatusCode.OK, (await SendJsonAsync(HttpMethod.Post, "/api/fridges/join", guest.AccessToken,
+            new { inviteCode = fridge.InviteCode })).StatusCode);
+
+        var body = new { confirmation = "DELETE", currentPassword = "correct-horse" };
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await SendJsonAsync(HttpMethod.Delete, "/api/auth/account", owner.AccessToken, body)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, "/api/auth/me", owner.AccessToken));
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await SendJsonAsync(HttpMethod.Delete, "/api/auth/account", guest.AccessToken, body)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(HttpMethod.Get, $"/api/fridges/{fridge.Id}", owner.AccessToken));
     }
 
     [Fact]
