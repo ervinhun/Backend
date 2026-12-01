@@ -12,6 +12,11 @@ public class User
     public string AuthProvider { get; set; } = AuthProviders.Password;
     public string DefaultDisplayName { get; set; } = string.Empty;
     public string Locale { get; set; } = "en";
+
+    // Default to true in C#; a HasDefaultValue(true) would make EF skip sending false.
+    /// <summary>The user's own notifications switch, shared by all their devices.</summary>
+    public bool NotificationsEnabled { get; set; } = true;
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }

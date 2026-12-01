@@ -29,6 +29,21 @@ public class UserSessionRepository(AppDbContext db) : IUserSessionRepository
                 .SetProperty(d => d.RefreshTokenExpiresAt, expiresAt)
                 .SetProperty(d => d.LastSeenAt, now), ct) == 1;
 
+    public async Task<IReadOnlyList<UserSession>> ListSignedInAsync(Guid userId, CancellationToken ct = default) =>
+        await db.UserSessions.AsNoTracking()
+            .Where(d => d.UserId == userId && d.DeletedAt == null)
+            .OrderByDescending(d => d.LastSeenAt ?? d.CreatedAt)
+            .ToListAsync(ct);
+
+    public Task SignOutOthersAsync(Guid userId, Guid keepSessionId, DateTimeOffset now, CancellationToken ct = default) =>
+        db.UserSessions
+            .Where(d => d.UserId == userId && d.Id != keepSessionId && d.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(d => d.DeletedAt, now)
+                .SetProperty(d => d.IsActive, false)
+                .SetProperty(d => d.RefreshTokenHash, (string?)null)
+                .SetProperty(d => d.RefreshTokenExpiresAt, (DateTimeOffset?)null), ct);
+
     public Task<bool> IsSignedInAsync(Guid sessionId, Guid userId, CancellationToken ct = default) =>
         db.UserSessions.AnyAsync(d => d.Id == sessionId && d.UserId == userId && d.DeletedAt == null, ct);
 

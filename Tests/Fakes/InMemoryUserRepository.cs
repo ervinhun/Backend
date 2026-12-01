@@ -47,6 +47,48 @@ public class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    /// <summary>Set to make <see cref="DeleteAccountAsync"/> refuse, as if the user owned a shared fridge.</summary>
+    public bool OwnsSharedFridge { get; set; }
+
+    public Task<DeleteAccountStatus> DeleteAccountAsync(Guid id, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (OwnsSharedFridge) return Task.FromResult(DeleteAccountStatus.OwnsSharedFridge);
+        if (_users.TryGetValue(id, out var u))
+        {
+            u.Email = $"deleted-{id:N}@deleted.invalid";
+            u.DefaultDisplayName = string.Empty;
+            u.PasswordHash = null;
+            u.DeletedAt = now;
+        }
+        return Task.FromResult(DeleteAccountStatus.Deleted);
+    }
+
+    public Task SetDisplayNameAsync(Guid id, string displayName, CancellationToken ct = default)
+    {
+        if (_users.TryGetValue(id, out var u)) u.DefaultDisplayName = displayName;
+        return Task.CompletedTask;
+    }
+
+    public Task SetEmailAsync(Guid id, string email, CancellationToken ct = default)
+    {
+        if (_users.Values.Any(u => u.Email == email && u.Id != id))
+            throw new DuplicateKeyException("A user with this email already exists.", new Exception());
+        if (_users.TryGetValue(id, out var u)) u.Email = email;
+        return Task.CompletedTask;
+    }
+
+    public Task SetNotificationsEnabledAsync(Guid id, bool enabled, CancellationToken ct = default)
+    {
+        if (_users.TryGetValue(id, out var u)) u.NotificationsEnabled = enabled;
+        return Task.CompletedTask;
+    }
+
+    public Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default)
+    {
+        if (_users.TryGetValue(id, out var u)) u.PasswordHash = passwordHash;
+        return Task.CompletedTask;
+    }
+
     // Mirrors the uq_user_logins_provider_user unique index.
     private void Store(UserLogin login)
     {
