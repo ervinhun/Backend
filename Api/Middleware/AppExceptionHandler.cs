@@ -17,6 +17,7 @@ public class AppExceptionHandler(IProblemDetailsService problemDetails, ILogger<
             ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             FeatureNotEnabledException => (StatusCodes.Status403Forbidden, "Feature not enabled"),
             NotFoundException =>(StatusCodes.Status404NotFound, "Not found"),
+            GoneException => (StatusCodes.Status410Gone, "Gone"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred"),
         };

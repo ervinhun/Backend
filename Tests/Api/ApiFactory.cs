@@ -30,6 +30,8 @@ public class ApiFactory(
         // No FeatureHub in tests: every flag is on.
         builder.ConfigureServices(services =>
             services.Replace(ServiceDescriptor.Singleton<IFeatureFlags, FakeFeatureFlags>()));
+        builder.UseSetting("RateLimiting:Catalog:PermitLimit", "10000");
+        builder.UseSetting("RateLimiting:Catalog:AnonymousIpPermitLimit", "10000");
 
         if (settings is not null)
             foreach (var (key, value) in settings)
