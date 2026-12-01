@@ -101,6 +101,8 @@ builder.Services.AddOptions<InviteCodeRateLimitOptions>()
     .ValidateOnStart();
 builder.Services.AddOptions<FeatureToggleRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(FeatureToggleRateLimitOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddOptions<CatalogRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(CatalogRateLimitOptions.SectionName))
     .ValidateDataAnnotations()

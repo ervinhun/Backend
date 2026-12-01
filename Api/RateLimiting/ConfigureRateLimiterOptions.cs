@@ -37,7 +37,7 @@ public static class RateLimitHeaders
 public class ConfigureRateLimiterOptions(
     IOptions<AuthRateLimitOptions> authOptions,
     IOptions<InviteCodeRateLimitOptions> inviteCodeOptions,
-    IOptions<FeatureToggleRateLimitOptions> featureToggleOptions) : IConfigureOptions<RateLimiterOptions>
+    IOptions<FeatureToggleRateLimitOptions> featureToggleOptions,
     IOptions<CatalogRateLimitOptions> catalogOptions) : IConfigureOptions<RateLimiterOptions>
 {
     public void Configure(RateLimiterOptions options)
@@ -75,6 +75,14 @@ public class ConfigureRateLimiterOptions(
             catalog.PermitLimit,
             catalog.WindowSeconds,
             UserOrDevice);
+
+        var featureToggles = featureToggleOptions.Value;
+        AddFixedWindowPolicy(
+            options,
+            RateLimitPolicies.FeatureToggles,
+            featureToggles.PermitLimit,
+            featureToggles.WindowSeconds,
+            UserOrClientIp);
 
         // On top of the catalog policy, as a device id can be made up.
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
