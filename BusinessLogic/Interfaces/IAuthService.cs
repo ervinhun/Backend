@@ -14,6 +14,19 @@ public interface IAuthService
     Task<AuthResponse> ExternalLoginAsync(ExternalLoginRequest request, CancellationToken ct = default);
     Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct = default);
 
+    Task<UserDto> ChangeDisplayNameAsync(Guid userId, ChangeDisplayNameRequest request, CancellationToken ct = default);
+
+    /// <summary>Password accounts only; the current password must match.</summary>
+    Task<UserDto> ChangeEmailAsync(Guid userId, ChangeEmailRequest request, CancellationToken ct = default);
+
+    /// <summary>Password accounts only. Signs out every other session of the user.</summary>
+    Task ChangePasswordAsync(Guid userId, Guid sessionId, ChangePasswordRequest request, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SessionResponse>> GetSessionsAsync(Guid userId, Guid currentSessionId, CancellationToken ct = default);
+
+    /// <summary>Signs out one of the user's own sessions; 404 if it is not theirs.</summary>
+    Task LogoutSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
+
     /// <summary>Swaps a refresh token for a new access + refresh token pair. The old refresh token stops working.</summary>
     Task<AuthResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default);
 

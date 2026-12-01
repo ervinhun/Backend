@@ -133,6 +133,70 @@ public class AuthService(
         return user.ToDto();
     }
 
+    public async Task<UserDto> ChangeDisplayNameAsync(Guid userId, ChangeDisplayNameRequest request, CancellationToken ct = default)
+    {
+        var name = request.DisplayName.Trim();
+        if (name.Length == 0)
+            throw new BadRequestException("The display name cannot be blank.");
+
+        await users.SetDisplayNameAsync(userId, name, ct);
+        return await GetUserAsync(userId, ct);
+    }
+
+    public async Task<UserDto> ChangeEmailAsync(Guid userId, ChangeEmailRequest request, CancellationToken ct = default)
+    {
+        var user = await RequirePasswordAsync(userId, request.CurrentPassword, ct);
+        var email = NormalizeEmail(request.Email);
+
+        if (email != user.Email)
+        {
+            if (await users.EmailExistsAsync(email, ct))
+                throw new ConflictException(EmailTakenMessage);
+            try
+            {
+                await users.SetEmailAsync(userId, email, ct);
+            }
+            catch (DuplicateKeyException)
+            {
+                throw new ConflictException(EmailTakenMessage);
+            }
+        }
+
+        return await GetUserAsync(userId, ct);
+    }
+
+    public async Task ChangePasswordAsync(Guid userId, Guid sessionId, ChangePasswordRequest request, CancellationToken ct = default)
+    {
+        var user = await RequirePasswordAsync(userId, request.CurrentPassword, ct);
+        await users.SetPasswordHashAsync(userId, passwordHasher.HashPassword(user, request.NewPassword), ct);
+        // Someone who knew the old password must not stay signed in elsewhere.
+        await sessions.SignOutOthersAsync(userId, sessionId, timeProvider.GetUtcNow(), ct);
+    }
+
+    public async Task<IReadOnlyList<SessionResponse>> GetSessionsAsync(Guid userId, Guid currentSessionId, CancellationToken ct = default) =>
+        (await sessions.ListSignedInAsync(userId, ct))
+            .Select(s => new SessionResponse(s.Id, s.PhoneModel, s.Platform ?? string.Empty, s.LastSeenAt ?? s.CreatedAt, s.Id == currentSessionId))
+            .ToList();
+
+    public async Task LogoutSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default)
+    {
+        if (!await sessions.IsSignedInAsync(sessionId, userId, ct))
+            throw new NotFoundException("Session not found.");
+        await sessions.SignOutAsync(sessionId, timeProvider.GetUtcNow(), ct);
+    }
+
+    // Email and password belong to password accounts; Google/Apple users have no password to confirm with.
+    private async Task<User> RequirePasswordAsync(Guid userId, string currentPassword, CancellationToken ct)
+    {
+        var user = await users.GetByIdAsync(userId, ct)
+            ?? throw new NotFoundException("User not found.");
+        if (user.PasswordHash is null)
+            throw new ForbiddenException("This account signs in with Google or Apple, so it has no password to change.");
+        if (passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword) == PasswordVerificationResult.Failed)
+            throw new ForbiddenException("The current password is incorrect.");
+        return user;
+    }
+
     public async Task<AuthResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default)
     {
         var now = timeProvider.GetUtcNow();

@@ -39,6 +39,31 @@ public class UserRepository(AppDbContext db) : IUserRepository
         await SaveAsync("This external login is already linked.", ct);
     }
 
+    public Task SetDisplayNameAsync(Guid id, string displayName, CancellationToken ct = default) =>
+        db.Users.Where(u => u.Id == id && u.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.DefaultDisplayName, displayName), ct);
+
+    public async Task SetEmailAsync(Guid id, string email, CancellationToken ct = default)
+    {
+        try
+        {
+            await db.Users.Where(u => u.Id == id && u.DeletedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.Email, email), ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new DuplicateKeyException("A user with this email already exists.", ex);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            throw new DuplicateKeyException("A user with this email already exists.", ex);
+        }
+    }
+
+    public Task SetPasswordHashAsync(Guid id, string passwordHash, CancellationToken ct = default) =>
+        db.Users.Where(u => u.Id == id && u.DeletedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, passwordHash), ct);
+
     private async Task SaveAsync(string duplicateMessage, CancellationToken ct)
     {
         try
