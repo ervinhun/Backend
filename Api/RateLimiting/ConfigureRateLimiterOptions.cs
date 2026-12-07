@@ -16,6 +16,8 @@ public static class RateLimitPolicies
     /// <summary>Joining a fridge with an invite code and replacing a fridge's code.</summary>
     public const string InviteCode = "invite-code";
 
+    /// <summary>Flag lookups through /feature-toggles/{feature}.</summary>
+    public const string FeatureToggles = "feature-toggles";
     /// <summary>The product catalogue, which anyone may read, signed in or not.</summary>
     public const string Catalog = "catalog";
 }
@@ -35,6 +37,7 @@ public static class RateLimitHeaders
 public class ConfigureRateLimiterOptions(
     IOptions<AuthRateLimitOptions> authOptions,
     IOptions<InviteCodeRateLimitOptions> inviteCodeOptions,
+    IOptions<FeatureToggleRateLimitOptions> featureToggleOptions,
     IOptions<CatalogRateLimitOptions> catalogOptions) : IConfigureOptions<RateLimiterOptions>
 {
     public void Configure(RateLimiterOptions options)
@@ -72,6 +75,14 @@ public class ConfigureRateLimiterOptions(
             catalog.PermitLimit,
             catalog.WindowSeconds,
             UserOrDevice);
+
+        var featureToggles = featureToggleOptions.Value;
+        AddFixedWindowPolicy(
+            options,
+            RateLimitPolicies.FeatureToggles,
+            featureToggles.PermitLimit,
+            featureToggles.WindowSeconds,
+            UserOrClientIp);
 
         // On top of the catalog policy, as a device id can be made up.
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
