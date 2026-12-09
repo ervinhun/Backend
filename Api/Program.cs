@@ -57,6 +57,12 @@ builder.Services.AddScoped<INotificationDispatchService, NotificationDispatchSer
 builder.Services.AddScoped<INotificationItemsService, NotificationItemsService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
+builder.Services.AddOptions<BarcodeDatabaseOptions>()
+    .Bind(builder.Configuration.GetSection(BarcodeDatabaseOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddScoped<IBarcodeDatabaseRepository, BarcodeDatabaseRepository>();
+builder.Services.AddScoped<IBarcodeDatabaseService, BarcodeDatabaseService>();
 
 // Google / Apple sign-in. Singleton so the providers' signing keys stay cached.
 builder.Services.AddOptions<ExternalAuthOptions>()
@@ -97,6 +103,10 @@ builder.Services.AddOptions<InviteCodeRateLimitOptions>()
     .ValidateOnStart();
 builder.Services.AddOptions<CatalogRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(CatalogRateLimitOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddOptions<BarcodeDatabaseRateLimitOptions>()
+    .Bind(builder.Configuration.GetSection(BarcodeDatabaseRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddRateLimiter(_ => { });

@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FridgeMember> FridgeMembers => Set<FridgeMember>();
     public DbSet<Container> Containers => Set<Container>();
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+    public DbSet<BarcodeDatabase> BarcodeDatabases => Set<BarcodeDatabase>();
     public DbSet<ProductType> ProductTypes => Set<ProductType>();
     public DbSet<CatalogProduct> CatalogProducts => Set<CatalogProduct>();
     public DbSet<FridgeNotificationSettings> NotificationSettings => Set<FridgeNotificationSettings>();
@@ -154,6 +155,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             container.Property(c => c.UpdatedAt).HasColumnName("updated_at")
                 .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
             container.Property(c => c.DeletedAt).HasColumnName("deleted_at");
+        });
+
+        modelBuilder.Entity<BarcodeDatabase>(database =>
+        {
+            database.ToTable("barcode_databases");
+            database.HasKey(d => d.Code);
+
+            database.Property(d => d.Code).HasColumnName("code");
+            database.Property(d => d.ProductCount).HasColumnName("product_count");
+            database.Property(d => d.SizeBytes).HasColumnName("size_bytes");
+            database.Property(d => d.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
         });
 
         modelBuilder.Entity<ProductCategory>(category =>

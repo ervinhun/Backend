@@ -531,6 +531,68 @@
         }
       }
     },
+    "/api/barcode-databases": {
+      "get": {
+        "tags": [
+          "BarcodeDatabases"
+        ],
+        "operationId": "GetBarcodeDatabases",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarcodeDatabaseResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarcodeDatabaseResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarcodeDatabaseResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barcode-databases/{code}/download": {
+      "get": {
+        "tags": [
+          "BarcodeDatabases"
+        ],
+        "operationId": "DownloadBarcodeDatabase",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/fridges/{fridgeId}/containers": {
       "post": {
         "tags": [
@@ -2106,6 +2168,37 @@
           }
         }
       },
+      "BarcodeDatabaseResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "productCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ChangeDisplayNameRequest": {
         "required": [
           "displayName"
@@ -3193,6 +3286,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "BarcodeDatabases"
     },
     {
       "name": "Containers"

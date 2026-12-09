@@ -21,3 +21,5 @@ Dockerfile
 docker-compose*.yml
 README.md
 CLAUDE.md
+barcode-dbs/
+barcode-dbs-sample/

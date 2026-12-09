@@ -6,9 +6,13 @@ services:
       - "5092:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      BarcodeDatabases__Directory: /data/barcode-dbs
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       # The db is started by compose itself here, not by the API on startup.
       LocalDatabase__AutoStart: "false"
+    volumes:
+      # The per-country SQLite files built by Tools/BarcodeDbBuilder (see README); read only.
+      - ./barcode-dbs:/data/barcode-dbs:ro
     depends_on:
       flyway:
         condition: service_completed_successfully
