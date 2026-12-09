@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.Net.Http.Headers;
 
 namespace Api.RateLimiting;
 
@@ -91,7 +92,9 @@ public class ConfigureRateLimiterOptions(
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             IsAnonymousCatalogRequest(context)
                 ? FixedWindow(ClientIp(context), catalog.AnonymousIpPermitLimit, catalog.WindowSeconds)
+                // Only requests with a token count, so junk without one cannot use up a shared IP's budget.
                 : context.Request.Path.StartsWithSegments("/api/barcode-databases")
+                    && context.Request.Headers.ContainsKey(HeaderNames.Authorization)
                     ? FixedWindow("barcode-databases:" + ClientIp(context), barcodeDatabase.IpPermitLimit, barcodeDatabase.WindowSeconds)
                     : RateLimitPartition.GetNoLimiter(string.Empty));
 

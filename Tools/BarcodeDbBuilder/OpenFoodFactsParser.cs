@@ -48,6 +48,7 @@ public static class OpenFoodFactsParser
         using (doc)
         {
             var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
             var code = Text(root, "code");
             // Many products only have the name in their own language.
             var name = Text(root, "product_name");
