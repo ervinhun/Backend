@@ -141,3 +141,7 @@ _NCrunch*
 # graphify: remove from github
 # to update locally use  graphify update .
 graphify-out/
+
+# Built by Tools/BarcodeDbBuilder, served by the API (see README)
+barcode-dbs/
+barcode-dbs-sample/

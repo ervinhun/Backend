@@ -20,6 +20,9 @@ public static class RateLimitPolicies
     public const string FeatureToggles = "feature-toggles";
     /// <summary>The product catalogue, which anyone may read, signed in or not.</summary>
     public const string Catalog = "catalog";
+
+    /// <summary>Listing and downloading the barcode databases, per signed-in user.</summary>
+    public const string BarcodeDatabase = "barcode-database";
 }
 
 public static class RateLimitHeaders
@@ -38,13 +41,15 @@ public class ConfigureRateLimiterOptions(
     IOptions<AuthRateLimitOptions> authOptions,
     IOptions<InviteCodeRateLimitOptions> inviteCodeOptions,
     IOptions<FeatureToggleRateLimitOptions> featureToggleOptions,
-    IOptions<CatalogRateLimitOptions> catalogOptions) : IConfigureOptions<RateLimiterOptions>
+    IOptions<CatalogRateLimitOptions> catalogOptions,
+    IOptions<BarcodeDatabaseRateLimitOptions> barcodeDatabaseOptions) : IConfigureOptions<RateLimiterOptions>
 {
     public void Configure(RateLimiterOptions options)
     {
         var auth = authOptions.Value;
         var inviteCode = inviteCodeOptions.Value;
         var catalog = catalogOptions.Value;
+        var barcodeDatabase = barcodeDatabaseOptions.Value;
 
         // Per client IP: slows password guessing and mass sign-ups without
         // touching the account being targeted. Never per device id: a new one per
@@ -84,11 +89,22 @@ public class ConfigureRateLimiterOptions(
             featureToggles.WindowSeconds,
             UserOrClientIp);
 
-        // On top of the catalog policy, as a device id can be made up.
+        // Per signed-in user: a download is tens of MB.
+        AddFixedWindowPolicy(
+            options,
+            RateLimitPolicies.BarcodeDatabase,
+            barcodeDatabase.PermitLimit,
+            barcodeDatabase.WindowSeconds,
+            UserOrClientIp);
+
+        // On top of the catalog policy, as a device id can be made up; and on top of the barcode database
+        // policy, as accounts can be made up.
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             IsAnonymousCatalogRequest(context)
                 ? FixedWindow(ClientIp(context), catalog.AnonymousIpPermitLimit, catalog.WindowSeconds)
-                : RateLimitPartition.GetNoLimiter(string.Empty));
+                : context.Request.Path.StartsWithSegments("/api/barcode-databases")
+                    ? FixedWindow("barcode-databases:" + ClientIp(context), barcodeDatabase.IpPermitLimit, barcodeDatabase.WindowSeconds)
+                    : RateLimitPartition.GetNoLimiter(string.Empty));
 
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = async (context, ct) =>
