@@ -66,7 +66,7 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
 
         var hungary = Assert.Single(list!);
         Assert.Equal(
-            ("HU", "Hungary", 200L, 482_013, Built),
+            ("HU", "Hungary", (long)_file.Length, 482_013, Built),
             (hungary.Code, hungary.Name, hungary.SizeBytes, hungary.ProductCount, hungary.UpdatedAt));
     }
 

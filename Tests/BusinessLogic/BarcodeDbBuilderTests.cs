@@ -80,6 +80,23 @@ public class BarcodeDbBuilderTests : IDisposable
     [Fact]
     public void Parse_SkipsALineThatIsNotJson() => Assert.Null(OpenFoodFactsParser.Parse("{ not json"));
 
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("5")]
+    [InlineData("\"text\"")]
+    public void Parse_SkipsJsonThatIsNotAnObject(string line) => Assert.Null(OpenFoodFactsParser.Parse(line));
+
+    [Fact]
+    public async Task Build_RemovesTheOldFileOfACountryThatHasNoProductsNow()
+    {
+        var old = Path.Combine(_out, "DE.db");
+        File.WriteAllText(old, "last month");
+
+        await DatabaseBuilder.BuildAsync(new StringReader(Line("5449000000996", "Milk", ["en:hungary"])), _out, ["HU", "DE"]);
+
+        Assert.False(File.Exists(old));
+    }
+
     [Fact]
     public void TypeNameFor_UsesTheMostSpecificMappedTag()
     {

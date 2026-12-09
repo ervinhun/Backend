@@ -34,7 +34,7 @@ public class BarcodeDatabaseServiceTests : IDisposable
 
         Assert.Equal(["Austria", "Hungary"], list.Select(c => c.Name));
         var hungary = list[1];
-        Assert.Equal(("HU", 500, 100L, Built), (hungary.Code, hungary.ProductCount, hungary.SizeBytes, hungary.UpdatedAt));
+        Assert.Equal(("HU", 500, 10L, Built), (hungary.Code, hungary.ProductCount, hungary.SizeBytes, hungary.UpdatedAt));
     }
 
     [Fact]

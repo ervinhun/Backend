@@ -63,6 +63,16 @@ public class BarcodeDatabaseRateLimitTests : DatabaseTest
     }
 
     [Fact]
+    public async Task RequestsWithoutAToken_DoNotUseUpTheIpBudget()
+    {
+        var anna = await RegisterAsync();
+        for (var i = 0; i < IpLimit + 2; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/barcode-databases")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await ListAsync(anna)).StatusCode);
+    }
+
+    [Fact]
     public async Task ManyAccountsOnOneIp_ShareAnIpLimit()
     {
         var users = new[] { await RegisterAsync(), await RegisterAsync(), await RegisterAsync(), await RegisterAsync() };

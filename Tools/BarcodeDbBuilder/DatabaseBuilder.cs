@@ -40,11 +40,14 @@ public static class DatabaseBuilder
                 var product = OpenFoodFactsParser.Parse(line);
                 if (product is null) continue;
 
-                var typeName = OpenFoodFactsParser.TypeNameFor(product.CategoryTags);
-
+                string? typeName = null;
+                var typed = false;
                 foreach (var tag in product.CountryTags)
                     if (codeByTag.TryGetValue(tag, out var code))
+                    {
+                        if (!typed) (typeName, typed) = (OpenFoodFactsParser.TypeNameFor(product.CategoryTags), true);
                         outputs[code].Add(product, typeName);
+                    }
             }
 
             var counts = outputs.ToDictionary(o => o.Key, o => o.Value.Count);
