@@ -25,7 +25,7 @@ public class BarcodeDatabaseService(
             {
                 Code = d.Code,
                 Name = BarcodeCountries.Names[d.Code],
-                SizeBytes = new FileInfo(PathFor(d.Code)).Length,
+                SizeBytes = d.SizeBytes,
                 ProductCount = d.ProductCount,
                 UpdatedAt = d.UpdatedAt,
             })
