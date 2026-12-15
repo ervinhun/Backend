@@ -60,6 +60,12 @@ public static class DatabaseBuilder
         }
     }
 
+    private const string LicenseComment =
+        "/* Contains information from Open Food Facts (https://world.openfoodfacts.org), made available under the " +
+        "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Individual contents are under " +
+        "the Database Contents License, https://opendatacommons.org/licenses/dbcl/1-0/. Derived databases must be shared " +
+        "under the same licence and keep this notice. */";
+
     private sealed class Output : IDisposable
     {
         private readonly SqliteConnection _connection;
@@ -79,8 +85,10 @@ public static class DatabaseBuilder
             _connection.Open();
             // A throwaway build file: speed over crash safety.
             Execute("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA locking_mode=EXCLUSIVE;");
+            // SQLite keeps the CREATE text verbatim in sqlite_master (page 1): the comment sits at the file's start.
             Execute(
-                "CREATE TABLE products(code TEXT PRIMARY KEY, name TEXT NOT NULL, quantity TEXT, product_type TEXT) WITHOUT ROWID");
+                "CREATE TABLE products(" + LicenseComment +
+                " code TEXT PRIMARY KEY, name TEXT NOT NULL, quantity TEXT, product_type TEXT) WITHOUT ROWID");
             _transaction = _connection.BeginTransaction();
             _insert = _connection.CreateCommand();
             _insert.Transaction = _transaction;

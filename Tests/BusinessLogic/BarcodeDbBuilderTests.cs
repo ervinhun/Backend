@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using BarcodeDbBuilder;
 using DataAccess;
@@ -95,6 +96,16 @@ public class BarcodeDbBuilderTests : IDisposable
         await DatabaseBuilder.BuildAsync(new StringReader(Line("5449000000996", "Milk", ["en:hungary"])), _out, ["HU", "DE"]);
 
         Assert.False(File.Exists(old));
+    }
+
+    [Fact]
+    public async Task Build_PutsTheLicenceNoticeAtTheStartOfTheFile()
+    {
+        await DatabaseBuilder.BuildAsync(new StringReader(Line("5449000000996", "Milk", ["en:hungary"])), _out, ["HU"]);
+
+        // The comment lives in the schema text on page 1, so it is within the first 4 KiB.
+        var head = Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(_out, "HU.db")), 0, 4096);
+        Assert.Contains("Open Database License", head);
     }
 
     [Fact]
