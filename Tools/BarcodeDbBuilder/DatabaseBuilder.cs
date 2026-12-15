@@ -64,7 +64,8 @@ public static class DatabaseBuilder
         "/* Contains information from Open Food Facts (https://world.openfoodfacts.org), made available under the " +
         "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Individual contents are under " +
         "the Database Contents License, https://opendatacommons.org/licenses/dbcl/1-0/. Derived databases must be shared " +
-        "under the same licence and keep this notice. */";
+        "under the same licence and keep this notice. The product_type values come from category-map.json and are part of " +
+        "this derived database. */";
 
     private sealed class Output : IDisposable
     {

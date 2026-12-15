@@ -106,6 +106,7 @@ public class BarcodeDbBuilderTests : IDisposable
         // The comment lives in the schema text on page 1, so it is within the first 4 KiB.
         var head = Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(_out, "HU.db")), 0, 4096);
         Assert.Contains("Open Database License", head);
+        Assert.Contains("category-map.json", head);
     }
 
     [Fact]
