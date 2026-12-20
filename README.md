@@ -69,6 +69,24 @@ Run the facts against any running API: `bash scripts/e2e-facts.sh http://localho
 
 4. Optional: protect the `production` environment (Settings → Environments) to require an approval before migrating and deploying.
 
+## Barcode databases
+
+The app scans a barcode against a per-country SQLite file it downloads. `GET /api/barcode-databases` lists the countries (name, product count, size in bytes, when the file was built; from the `barcode_databases` table) and `GET /api/barcode-databases/{code}/download` sends the file. Both need a signed-in user and are rate limited per user and per IP (`RateLimiting:BarcodeDatabase`). The API reads the files from `BarcodeDatabases:Directory` (`/data/barcode-dbs` in Docker, mounted read-only from `./barcode-dbs`); a country is offered when it has a table row **and** an `XX.db` file.
+
+Build the files from the [Open Food Facts](https://world.openfoodfacts.org/data) JSONL dump (`openfoodfacts-products.jsonl.gz`) and record them in the database the API uses:
+
+```bash
+dotnet run --project Tools/BarcodeDbBuilder -c Release -- --out barcode-dbs \
+  --db "Host=localhost;Port=5432;Database=...;Username=...;Password=..." \
+  --dump ../openfoodfacts-products.jsonl.gz [--countries HU,AT]
+```
+
+`--db` defaults to the env var `ConnectionStrings__DefaultConnection`. Without `--dump` nothing is built; the files already in `--out` are just (re)registered. `--limit N` is a quick test run: it writes to `barcode-dbs-sample` and registers nothing, so it cannot replace served files.
+
+One pass over the dump writes `products(code, name, quantity, product_type)` per country in `BarcodeCountries` (Europe), skipping products without a name or an 8 to 14 digit barcode, and countries that end up with no products (check the printed counts: a country with none usually means the Open Food Facts tag differs from `BarcodeCountries`). `product_type` is a product type **name** (FoodKeeper), not an id, because ids differ between databases; the app looks it up in `/api/product-types`. The mapping is `Tools/BarcodeDbBuilder/category-map.json` (Open Food Facts category tag to type name, only where it is clearly right; a test checks every name exists). Each file is written as `XX.db.tmp` and renamed when finished, so a rebuild never serves a half built file. The data is ODbL: keep the attribution the app shows, and share derived databases under the same licence.
+
+**Deployment:** `docker-compose.yml` mounts `./barcode-dbs`. `fly.toml` does not: before releasing, create a Fly volume, mount it at `/data/barcode-dbs`, set `BarcodeDatabases__Directory` to that path, copy the built files onto it and run the builder (or `--out` register-only) against the production database. Until then the list is empty there.
+
 ## OpenAPI document
 
 Every build writes [`openapi/FridgeFriend.json`](openapi/FridgeFriend.json). The app generates its API client from it with `swagger_parser`, so commit it with any change to an endpoint or DTO. If a PR's copy is out of date, CI commits the rebuilt file to the PR branch, so pull before pushing again. Each operation id is the controller action's name (`Login` → `AuthClient.login`), so action names must be unique across controllers — the build fails otherwise.
@@ -78,6 +96,7 @@ Every build writes [`openapi/FridgeFriend.json`](openapi/FridgeFriend.json). The
 | Project | Contents |
 |---|---|
 | [`Api/`](Api/) | ASP.NET Core entry point: controllers, middleware, startup |
+| [`Tools/BarcodeDbBuilder/`](Tools/BarcodeDbBuilder/) | Command line tool that builds the barcode databases from the Open Food Facts dump |
 | [`BusinessLogic/`](BusinessLogic/) | Services, DTOs, validators, mappers |
 | [`DataAccess/`](DataAccess/) | Entities and repositories |
 | [`Tests/`](Tests/) | Unit/integration tests, mirroring the three projects above |
