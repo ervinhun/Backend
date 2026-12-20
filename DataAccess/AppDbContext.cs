@@ -18,8 +18,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
     public DbSet<ProductType> ProductTypes => Set<ProductType>();
     public DbSet<CatalogProduct> CatalogProducts => Set<CatalogProduct>();
-    public DbSet<FridgeNotificationSettings> NotificationSettings => Set<FridgeNotificationSettings>();
-    public DbSet<FridgeNotificationRecipient> NotificationRecipients => Set<FridgeNotificationRecipient>();
+    public DbSet<FridgeNotificationSettings> NotificationSettings =>
+        Set<FridgeNotificationSettings>();
+    public DbSet<FridgeNotificationRecipient> NotificationRecipients =>
+        Set<FridgeNotificationRecipient>();
     public DbSet<NotificationDispatch> NotificationDispatches => Set<NotificationDispatch>();
     public DbSet<Item> Items => Set<Item>();
 
@@ -34,12 +36,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             user.Property(u => u.Email).HasColumnName("email");
             user.Property(u => u.PasswordHash).HasColumnName("password_hash");
             user.Property(u => u.AuthProvider).HasColumnName("auth_provider").IsRequired();
-            user.Property(u => u.DefaultDisplayName).HasColumnName("default_display_name").IsRequired();
+            user.Property(u => u.DefaultDisplayName)
+                .HasColumnName("default_display_name")
+                .IsRequired();
             user.Property(u => u.Locale).HasColumnName("locale").IsRequired();
+            user.Property(u => u.NotificationsEnabled).HasColumnName("notifications_enabled");
             user.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             // Bumped server-side by the trg_users_updated_at trigger.
-            user.Property(u => u.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            user.Property(u => u.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             user.Property(u => u.DeletedAt).HasColumnName("deleted_at");
 
             user.HasIndex(u => u.Email).IsUnique();
@@ -56,10 +63,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             login.Property(l => l.ProviderUserId).HasColumnName("provider_user_id").IsRequired();
             login.Property(l => l.Provider).HasColumnName("provider").IsRequired();
             login.Property(l => l.IsActive).HasColumnName("is_active");
-            login.Property(l => l.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            login
+                .Property(l => l.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_user_logins_updated_at trigger.
-            login.Property(l => l.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            login
+                .Property(l => l.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             login.Property(l => l.DeletedAt).HasColumnName("deleted_at");
         });
 
@@ -77,11 +90,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             session.Property(d => d.IsActive).HasColumnName("is_active");
             session.Property(d => d.LastSeenAt).HasColumnName("last_seen_at");
             session.Property(d => d.RefreshTokenHash).HasColumnName("refresh_token_hash");
-            session.Property(d => d.RefreshTokenExpiresAt).HasColumnName("refresh_token_expires_at");
-            session.Property(d => d.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            session
+                .Property(d => d.RefreshTokenExpiresAt)
+                .HasColumnName("refresh_token_expires_at");
+            session
+                .Property(d => d.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_user_sessions_updated_at trigger.
-            session.Property(d => d.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            session
+                .Property(d => d.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             session.Property(d => d.DeletedAt).HasColumnName("deleted_at");
 
             session.HasIndex(d => d.RefreshTokenHash).IsUnique();
@@ -100,10 +121,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             fridge.Property(f => f.MaxMembers).HasColumnName("max_members");
             fridge.Property(f => f.MaxContainers).HasColumnName("max_containers");
             fridge.Property(f => f.CreatedByUserId).HasColumnName("created_by_user_id");
-            fridge.Property(f => f.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            fridge
+                .Property(f => f.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_fridges_updated_at trigger.
-            fridge.Property(f => f.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            fridge
+                .Property(f => f.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             fridge.Property(f => f.DeletedAt).HasColumnName("deleted_at");
 
             fridge.HasIndex(f => f.InviteCode).IsUnique();
@@ -125,10 +152,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             member.Property(m => m.CanUse).HasColumnName("can_use");
             member.Property(m => m.AccessExpiresAt).HasColumnName("access_expires_at");
             member.Property(m => m.InvitedByUserId).HasColumnName("invited_by_user_id");
-            member.Property(m => m.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            member
+                .Property(m => m.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_fridge_members_updated_at trigger.
-            member.Property(m => m.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            member
+                .Property(m => m.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             member.Property(m => m.DeletedAt).HasColumnName("deleted_at");
 
             member.HasOne(m => m.Fridge).WithMany().HasForeignKey(m => m.FridgeId);
@@ -142,16 +175,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             // Soft-deleted containers are left out of every query, like deleted fridges and members.
             container.HasQueryFilter(c => c.DeletedAt == null);
 
-            container.Property(c => c.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            container
+                .Property(c => c.Id)
+                .HasColumnName("id")
+                .HasDefaultValueSql("gen_random_uuid()");
             container.Property(c => c.FridgeId).HasColumnName("fridge_id");
             container.Property(c => c.Name).HasColumnName("name").IsRequired();
             // The column only accepts 'fridge', 'freezer' and 'pantry'.
-            container.Property(c => c.ContainerType).HasColumnName("container_type")
-                .HasConversion(t => t.ToString().ToLowerInvariant(), s => Enum.Parse<ContainerType>(s, true));
-            container.Property(c => c.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            container
+                .Property(c => c.ContainerType)
+                .HasColumnName("container_type")
+                .HasConversion(
+                    t => t.ToString().ToLowerInvariant(),
+                    s => Enum.Parse<ContainerType>(s, true)
+                );
+            container
+                .Property(c => c.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_containers_updated_at trigger.
-            container.Property(c => c.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            container
+                .Property(c => c.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             container.Property(c => c.DeletedAt).HasColumnName("deleted_at");
         });
 
@@ -161,12 +208,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             category.HasKey(c => c.Id);
             category.HasQueryFilter(c => c.DeletedAt == null);
 
-            category.Property(c => c.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            category
+                .Property(c => c.Id)
+                .HasColumnName("id")
+                .HasDefaultValueSql("gen_random_uuid()");
             category.Property(c => c.Name).HasColumnName("name").IsRequired();
-            category.Property(c => c.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            category
+                .Property(c => c.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_product_categories_updated_at trigger.
-            category.Property(c => c.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            category
+                .Property(c => c.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             category.Property(c => c.DeletedAt).HasColumnName("deleted_at");
 
             category.HasIndex(c => c.Name).IsUnique();
@@ -187,11 +243,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             type.Property(t => t.FreezerExpiryDays).HasColumnName("freezer_expiry_days");
             type.Property(t => t.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             // Bumped server-side by the trg_product_types_updated_at trigger.
-            type.Property(t => t.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            type.Property(t => t.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             type.Property(t => t.DeletedAt).HasColumnName("deleted_at");
 
-            type.HasOne(t => t.Category).WithMany(c => c.ProductTypes).HasForeignKey(t => t.CategoryId);
+            type.HasOne(t => t.Category)
+                .WithMany(c => c.ProductTypes)
+                .HasForeignKey(t => t.CategoryId);
         });
 
         modelBuilder.Entity<CatalogProduct>(product =>
@@ -205,15 +265,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             product.Property(p => p.ProductTypeId).HasColumnName("product_type_id");
             product.Property(p => p.Name).HasColumnName("name").IsRequired();
             product.Property(p => p.ImageUrl).HasColumnName("image_url");
-            product.Property(p => p.Source).HasColumnName("source").IsRequired()
+            product
+                .Property(p => p.Source)
+                .HasColumnName("source")
+                .IsRequired()
                 .HasConversion(
                     s => s == ProductSource.OpenFoodFacts ? "open_food_facts" : "manual",
-                    s => s == "open_food_facts" ? ProductSource.OpenFoodFacts : ProductSource.Manual);
-            product.Property(p => p.CachedAt).HasColumnName("cached_at").HasDefaultValueSql("now()");
-            product.Property(p => p.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+                    s => s == "open_food_facts" ? ProductSource.OpenFoodFacts : ProductSource.Manual
+                );
+            product
+                .Property(p => p.CachedAt)
+                .HasColumnName("cached_at")
+                .HasDefaultValueSql("now()");
+            product
+                .Property(p => p.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_product_catalog_updated_at trigger.
-            product.Property(p => p.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            product
+                .Property(p => p.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             product.Property(p => p.DeletedAt).HasColumnName("deleted_at");
 
             product.HasOne<ProductType>().WithMany().HasForeignKey(p => p.ProductTypeId);
@@ -227,23 +300,38 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             // Soft-deleted settings are left out of every query, like deleted fridges and containers.
             settings.HasQueryFilter(s => s.DeletedAt == null);
 
-            settings.Property(s => s.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            settings
+                .Property(s => s.Id)
+                .HasColumnName("id")
+                .HasDefaultValueSql("gen_random_uuid()");
             settings.Property(s => s.FridgeId).HasColumnName("fridge_id");
             settings.Property(s => s.WarningDaysBefore).HasColumnName("warning_days_before");
             settings.Property(s => s.DangerDaysBefore).HasColumnName("danger_days_before");
             settings.Property(s => s.NotificationTime).HasColumnName("notification_time");
             // The column only accepts 'all_members', 'adder_and_owners' and 'custom'.
-            settings.Property(s => s.RecipientsScope).HasColumnName("recipients_scope")
+            settings
+                .Property(s => s.RecipientsScope)
+                .HasColumnName("recipients_scope")
                 .HasConversion(
-                    scope => scope == RecipientsScope.AllMembers ? "all_members"
-                        : scope == RecipientsScope.AdderAndOwners ? "adder_and_owners" : "custom",
-                    value => value == "all_members" ? RecipientsScope.AllMembers
-                        : value == "adder_and_owners" ? RecipientsScope.AdderAndOwners : RecipientsScope.Custom
+                    scope =>
+                        scope == RecipientsScope.AllMembers ? "all_members"
+                        : scope == RecipientsScope.AdderAndOwners ? "adder_and_owners"
+                        : "custom",
+                    value =>
+                        value == "all_members" ? RecipientsScope.AllMembers
+                        : value == "adder_and_owners" ? RecipientsScope.AdderAndOwners
+                        : RecipientsScope.Custom
                 );
-            settings.Property(s => s.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            settings
+                .Property(s => s.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_fridge_notification_settings_updated_at trigger.
-            settings.Property(s => s.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            settings
+                .Property(s => s.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             settings.Property(s => s.DeletedAt).HasColumnName("deleted_at");
 
             settings.HasIndex(s => s.FridgeId).IsUnique();
@@ -255,13 +343,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             recipient.HasKey(r => r.Id);
             recipient.HasQueryFilter(r => r.DeletedAt == null);
 
-            recipient.Property(r => r.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            recipient
+                .Property(r => r.Id)
+                .HasColumnName("id")
+                .HasDefaultValueSql("gen_random_uuid()");
             recipient.Property(r => r.FridgeId).HasColumnName("fridge_id");
             recipient.Property(r => r.UserId).HasColumnName("user_id");
-            recipient.Property(r => r.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            recipient
+                .Property(r => r.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_fridge_notification_recipients_updated_at trigger.
-            recipient.Property(r => r.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            recipient
+                .Property(r => r.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             recipient.Property(r => r.DeletedAt).HasColumnName("deleted_at");
         });
 
@@ -271,18 +368,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             dispatch.HasKey(d => d.Id);
             dispatch.HasQueryFilter(d => d.DeletedAt == null);
 
-            dispatch.Property(d => d.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            dispatch
+                .Property(d => d.Id)
+                .HasColumnName("id")
+                .HasDefaultValueSql("gen_random_uuid()");
             dispatch.Property(d => d.ItemId).HasColumnName("item_id");
             // The column only accepts 'warning' and 'expiry'.
-            dispatch.Property(d => d.Stage).HasColumnName("stage")
-                .HasConversion(s => s.ToString().ToLowerInvariant(), s => Enum.Parse<NotificationStage>(s, true));
+            dispatch
+                .Property(d => d.Stage)
+                .HasColumnName("stage")
+                .HasConversion(
+                    s => s.ToString().ToLowerInvariant(),
+                    s => Enum.Parse<NotificationStage>(s, true)
+                );
             dispatch.Property(d => d.Sent).HasColumnName("sent");
             dispatch.Property(d => d.DevicesNotifiedCount).HasColumnName("devices_notified_count");
             dispatch.Property(d => d.SentAt).HasColumnName("sent_at");
-            dispatch.Property(d => d.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            dispatch
+                .Property(d => d.CreatedAt)
+                .HasColumnName("created_at")
+                .HasDefaultValueSql("now()");
             // Bumped server-side by the trg_notification_dispatches_updated_at trigger.
-            dispatch.Property(d => d.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            dispatch
+                .Property(d => d.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             dispatch.Property(d => d.DeletedAt).HasColumnName("deleted_at");
 
             dispatch.HasOne<Item>().WithMany().HasForeignKey(d => d.ItemId);
@@ -311,12 +422,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             item.Property(i => i.ChangedAt).HasColumnName("changed_at").HasDefaultValueSql("now()");
             item.Property(i => i.Comment).HasColumnName("comment");
             // The column only accepts 'active', 'consumed', 'expired' and 'removed'.
-            item.Property(i => i.Status).HasColumnName("status")
-                .HasConversion(s => s.ToString().ToLowerInvariant(), s => Enum.Parse<ItemStatus>(s, true));
+            item.Property(i => i.Status)
+                .HasColumnName("status")
+                .HasConversion(
+                    s => s.ToString().ToLowerInvariant(),
+                    s => Enum.Parse<ItemStatus>(s, true)
+                );
             item.Property(i => i.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             // Bumped server-side by the trg_items_updated_at trigger.
-            item.Property(i => i.UpdatedAt).HasColumnName("updated_at")
-                .HasDefaultValueSql("now()").ValueGeneratedOnAddOrUpdate();
+            item.Property(i => i.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()")
+                .ValueGeneratedOnAddOrUpdate();
             item.Property(i => i.DeletedAt).HasColumnName("deleted_at");
 
             item.HasOne<Container>().WithMany().HasForeignKey(i => i.ContainerId);

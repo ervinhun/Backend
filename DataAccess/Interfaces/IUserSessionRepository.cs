@@ -15,8 +15,24 @@ public interface IUserSessionRepository
     /// Returns false if not — including when a concurrent request rotated it first.
     /// </summary>
     Task<bool> TryRotateRefreshTokenAsync(
-        Guid sessionId, string currentHash, string newHash, DateTimeOffset expiresAt, DateTimeOffset now,
-        CancellationToken ct = default);
+        Guid sessionId,
+        string currentHash,
+        string newHash,
+        DateTimeOffset expiresAt,
+        DateTimeOffset now,
+        CancellationToken ct = default
+    );
+
+    /// <summary>The user's signed-in sessions, most recently used first.</summary>
+    Task<IReadOnlyList<UserSession>> ListSignedInAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Signs out every session of the user except <paramref name="keepSessionId"/>.</summary>
+    Task SignOutOthersAsync(
+        Guid userId,
+        Guid keepSessionId,
+        DateTimeOffset now,
+        CancellationToken ct = default
+    );
 
     Task<bool> IsSignedInAsync(Guid sessionId, Guid userId, CancellationToken ct = default);
 

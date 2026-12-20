@@ -14,6 +14,7 @@ public class NotificationItemsServiceTests(PostgresFixture database) : DatabaseT
             new NotificationSettingsRepository(Database.CreateDbContext()),
             new ItemRepository(Database.CreateDbContext()),
             new FridgeRepository(Database.CreateDbContext(), TimeProvider.System),
+            new UserRepository(Database.CreateDbContext()),
             TimeProvider.System
         );
 
@@ -145,7 +146,10 @@ public class NotificationItemsServiceTests(PostgresFixture database) : DatabaseT
         var bens = await AddItemAsync(container, ben);
         await SaveSettingsAsync(fridge, RecipientsScope.AdderAndOwners);
 
-        Assert.Equal([bens.Id], (await Service.GetAsync(fridge.Id, ben.Id)).Items.Select(i => i.Id));
+        Assert.Equal(
+            [bens.Id],
+            (await Service.GetAsync(fridge.Id, ben.Id)).Items.Select(i => i.Id)
+        );
         Assert.Equal(
             new[] { annas.Id, bens.Id }.Order(),
             (await Service.GetAsync(fridge.Id, owner.Id)).Items.Select(i => i.Id).Order()
@@ -171,5 +175,22 @@ public class NotificationItemsServiceTests(PostgresFixture database) : DatabaseT
         var stranger = await AddUserAsync("Eve");
 
         await Assert.ThrowsAsync<NotFoundException>(() => Service.GetAsync(fridge.Id, stranger.Id));
+    }
+
+    [Fact]
+    public async Task ANotificationsOffUser_GetsNoItems_ButStillTheSettings()
+    {
+        var (fridge, owner, container) = await AddFridgeAsync();
+        await AddItemAsync(container, owner);
+        Assert.Single((await Service.GetAsync(fridge.Id, owner.Id)).Items);
+
+        await new UserRepository(Database.CreateDbContext()).SetNotificationsEnabledAsync(
+            owner.Id,
+            false
+        );
+
+        var response = await Service.GetAsync(fridge.Id, owner.Id);
+        Assert.Empty(response.Items);
+        Assert.Equal(fridge.Id, response.FridgeId);
     }
 }
