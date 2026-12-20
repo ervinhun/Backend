@@ -158,7 +158,9 @@ public class ItemService(
         await AuthorizeAsync(fridgeId, userId, Access.Put, ct);
 
         // The type may have been deleted while the phone was offline. The food is still worth keeping.
-        var type = request.ProductTypeId is { } typeId ? await catalog.GetTypeAsync(typeId, ct) : null;
+        var type = request.ProductTypeId is { } typeId
+            ? await catalog.GetTypeAsync(typeId, ct)
+            : null;
         var now = timeProvider.GetUtcNow();
         var changedAt = request.ChangedAt!.Value.ToUniversalTime();
 

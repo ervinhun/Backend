@@ -28,7 +28,9 @@ public class NotificationDispatchRepository(AppDbContext db) : INotificationDisp
         // Every member's phone reports at the same reminder time, so two reports for one item and stage
         // can arrive together; the upsert lets both succeed instead of one hitting the unique index.
         // In a fixed order, so two phones reporting the same items can't wait on each other's row locks.
-        foreach (var (itemId, stage) in dispatches.Distinct().OrderBy(d => d.ItemId).ThenBy(d => d.Stage))
+        foreach (
+            var (itemId, stage) in dispatches.Distinct().OrderBy(d => d.ItemId).ThenBy(d => d.Stage)
+        )
             await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
                 INSERT INTO notification_dispatches (item_id, stage, sent, devices_notified_count, sent_at)

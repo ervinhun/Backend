@@ -13,10 +13,17 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct = default)
     {
-        await using var stream = typeof(DbInitializer).Assembly.GetManifestResourceStream("foodkeeper.json")
-            ?? throw new InvalidOperationException("The embedded resource 'foodkeeper.json' is missing from DataAccess.");
-        var seed = await JsonSerializer.DeserializeAsync<List<SeedCategory>>(
-            stream, JsonSerializerOptions.Web, ct) ?? [];
+        await using var stream =
+            typeof(DbInitializer).Assembly.GetManifestResourceStream("foodkeeper.json")
+            ?? throw new InvalidOperationException(
+                "The embedded resource 'foodkeeper.json' is missing from DataAccess."
+            );
+        var seed =
+            await JsonSerializer.DeserializeAsync<List<SeedCategory>>(
+                stream,
+                JsonSerializerOptions.Web,
+                ct
+            ) ?? [];
 
         // On most startups there is nothing to add, and no need to lock.
         var existingTypes = await GetExistingTypesAsync(db, ct);
@@ -27,11 +34,15 @@ public static class DbInitializer
 
         // Makes an instance starting at the same time wait here, then find everything already added.
         await db.Database.ExecuteSqlRawAsync(
-            "LOCK TABLE product_categories, product_types IN SHARE ROW EXCLUSIVE MODE", ct);
+            "LOCK TABLE product_categories, product_types IN SHARE ROW EXCLUSIVE MODE",
+            ct
+        );
 
         // Read again under the lock: another instance may have added them while this one waited.
         existingTypes = await GetExistingTypesAsync(db, ct);
-        var categories = await db.ProductCategories.IgnoreQueryFilters().ToDictionaryAsync(c => c.Name, ct);
+        var categories = await db
+            .ProductCategories.IgnoreQueryFilters()
+            .ToDictionaryAsync(c => c.Name, ct);
 
         foreach (var seedCategory in seed)
         {
@@ -46,16 +57,23 @@ public static class DbInitializer
                 if (existingTypes.Contains((seedCategory.Name, seedType.Name)))
                     continue;
 
-                db.ProductTypes.Add(new ProductType
-                {
-                    Category = category,
-                    Name = seedType.Name,
-                    DefaultExpiryDays = seedType.FridgeDays ?? seedType.PantryDays ?? seedType.FreezerDays
-                        ?? throw new InvalidDataException($"Seeded type '{seedType.Name}' has no expiry days."),
-                    PantryExpiryDays = seedType.PantryDays,
-                    FridgeExpiryDays = seedType.FridgeDays,
-                    FreezerExpiryDays = seedType.FreezerDays,
-                });
+                db.ProductTypes.Add(
+                    new ProductType
+                    {
+                        Category = category,
+                        Name = seedType.Name,
+                        DefaultExpiryDays =
+                            seedType.FridgeDays
+                            ?? seedType.PantryDays
+                            ?? seedType.FreezerDays
+                            ?? throw new InvalidDataException(
+                                $"Seeded type '{seedType.Name}' has no expiry days."
+                            ),
+                        PantryExpiryDays = seedType.PantryDays,
+                        FridgeExpiryDays = seedType.FridgeDays,
+                        FreezerExpiryDays = seedType.FreezerDays,
+                    }
+                );
             }
         }
 
@@ -64,13 +82,18 @@ public static class DbInitializer
     }
 
     private static async Task<HashSet<(string Category, string Name)>> GetExistingTypesAsync(
-        AppDbContext db, CancellationToken ct) =>
-        (await db.ProductTypes.IgnoreQueryFilters()
-            .Where(t => t.Category != null)
-            .Select(t => new { Category = t.Category!.Name, t.Name })
-            .ToListAsync(ct))
-        .Select(t => (t.Category, t.Name))
-        .ToHashSet();
+        AppDbContext db,
+        CancellationToken ct
+    ) =>
+        (
+            await db
+                .ProductTypes.IgnoreQueryFilters()
+                .Where(t => t.Category != null)
+                .Select(t => new { Category = t.Category!.Name, t.Name })
+                .ToListAsync(ct)
+        )
+            .Select(t => (t.Category, t.Name))
+            .ToHashSet();
 
     private sealed record SeedCategory(string Name, List<SeedType> Types);
 

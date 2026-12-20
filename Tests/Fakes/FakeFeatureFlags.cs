@@ -9,8 +9,14 @@ public class FakeFeatureFlags : IFeatureFlags
     public string? LastRequestId { get; private set; }
     public string? LastCountry { get; private set; }
 
-    public Task<bool> IsEnabledAsync(string featureKey, string? requestId = null, string? countryName = null,
-        string? platform = null, string? version = null, string? planTier = null)
+    public Task<bool> IsEnabledAsync(
+        string featureKey,
+        string? requestId = null,
+        string? countryName = null,
+        string? platform = null,
+        string? version = null,
+        string? planTier = null
+    )
     {
         LastFeature = featureKey;
         LastRequestId = requestId;

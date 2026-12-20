@@ -14,6 +14,12 @@ public class CreateProductRequest
     public Guid? ProductTypeId { get; set; }
 
     /// <summary>An http or https URL; an empty string counts as none.</summary>
-    [RegularExpression(@"^https?://\S+$", ErrorMessage = "ImageUrl must be an http or https URL."), StringLength(2000)]
+    [
+        RegularExpression(
+            @"^https?://\S+$",
+            ErrorMessage = "ImageUrl must be an http or https URL."
+        ),
+        StringLength(2000)
+    ]
     public string? ImageUrl { get; set; }
 }

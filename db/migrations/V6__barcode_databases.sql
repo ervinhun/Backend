@@ -1,4 +1,4 @@
--- V20__barcode_databases.sql
+-- V6__barcode_databases.sql
 -- The per-country barcode databases the API offers for download (GET /api/barcode-databases).
 -- Written by Tools/BarcodeDbBuilder when it builds a country's SQLite file, so the app can show how many
 -- products it has, how big the download is and when it was built before the user decides to download it.

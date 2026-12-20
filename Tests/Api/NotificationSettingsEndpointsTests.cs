@@ -65,7 +65,12 @@ public class NotificationSettingsEndpointsTests : DatabaseTest
 
     private async Task<FridgeResponse> CreateFridgeAsync(AuthResponse owner)
     {
-        var response = await SendAsync(owner, HttpMethod.Post, "/api/fridges", new { name = "Home" });
+        var response = await SendAsync(
+            owner,
+            HttpMethod.Post,
+            "/api/fridges",
+            new { name = "Home" }
+        );
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<FridgeResponse>())!;
     }
@@ -162,12 +167,20 @@ public class NotificationSettingsEndpointsTests : DatabaseTest
         var fridge = await CreateFridgeAsync(anna);
         await AddMemberAsync(fridge, ben);
 
-        Assert.Equal(HttpStatusCode.OK, (await SendAsync(ben, HttpMethod.Get, Url(fridge))).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await SendAsync(ben, HttpMethod.Get, Url(fridge))).StatusCode
+        );
         var response = await SendAsync(
             ben,
             HttpMethod.Put,
             Url(fridge),
-            new { warningDaysBefore = 6, dangerDaysBefore = 1, recipientsScope = "all_members" }
+            new
+            {
+                warningDaysBefore = 6,
+                dangerDaysBefore = 1,
+                recipientsScope = "all_members",
+            }
         );
 
         await AssertProblemAsync(response, 403);
@@ -186,7 +199,12 @@ public class NotificationSettingsEndpointsTests : DatabaseTest
                 eve,
                 HttpMethod.Put,
                 Url(fridge),
-                new { warningDaysBefore = 6, dangerDaysBefore = 1, recipientsScope = "all_members" }
+                new
+                {
+                    warningDaysBefore = 6,
+                    dangerDaysBefore = 1,
+                    recipientsScope = "all_members",
+                }
             ),
             404
         );
@@ -229,7 +247,12 @@ public class NotificationSettingsEndpointsTests : DatabaseTest
             anna,
             HttpMethod.Put,
             Url(fridge),
-            new { warningDaysBefore = warning, dangerDaysBefore = danger, recipientsScope = scope }
+            new
+            {
+                warningDaysBefore = warning,
+                dangerDaysBefore = danger,
+                recipientsScope = scope,
+            }
         );
 
         await AssertProblemAsync(response, 400);

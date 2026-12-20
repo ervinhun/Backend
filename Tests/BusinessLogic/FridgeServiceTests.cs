@@ -38,10 +38,10 @@ public class FridgeServiceTests(PostgresFixture database) : DatabaseTest(databas
     }
 
     private async Task<FridgeMember?> FindMemberAsync(Guid fridgeId, Guid userId) =>
-        await new FridgeRepository(
-            Database.CreateDbContext(),
-            TimeProvider.System
-        ).GetMemberAsync(fridgeId, userId);
+        await new FridgeRepository(Database.CreateDbContext(), TimeProvider.System).GetMemberAsync(
+            fridgeId,
+            userId
+        );
 
     private async Task<User> AddUserAsync(string email, string displayName = "Anna")
     {
@@ -421,9 +421,7 @@ public class FridgeServiceTests(PostgresFixture database) : DatabaseTest(databas
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             Service.UpdateAsync(fridge.Id, ben.Id, Save("Renamed"))
         );
-        await Assert.ThrowsAsync<ForbiddenException>(() =>
-            Service.DeleteAsync(fridge.Id, ben.Id)
-        );
+        await Assert.ThrowsAsync<ForbiddenException>(() => Service.DeleteAsync(fridge.Id, ben.Id));
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             Service.RegenerateInviteCodeAsync(fridge.Id, ben.Id)
         );
@@ -473,9 +471,7 @@ public class FridgeServiceTests(PostgresFixture database) : DatabaseTest(databas
         Assert.Empty(await Service.GetForUserAsync(anna.Id));
         Assert.Empty(await Service.GetForUserAsync(ben.Id));
         Assert.Null(await FindMemberAsync(fridge.Id, ben.Id));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
-            Service.DeleteAsync(fridge.Id, anna.Id)
-        );
+        await Assert.ThrowsAsync<NotFoundException>(() => Service.DeleteAsync(fridge.Id, anna.Id));
     }
 
     [Fact]

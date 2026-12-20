@@ -19,7 +19,8 @@ public class NotificationDispatchService(
         CancellationToken ct = default
     )
     {
-        _ = await fridges.GetMemberAsync(fridgeId, userId, ct)
+        _ =
+            await fridges.GetMemberAsync(fridgeId, userId, ct)
             ?? throw new NotFoundException("Fridge not found.");
 
         var reported = request

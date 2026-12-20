@@ -13,8 +13,20 @@ public class DevAppleTokenValidator(IExternalTokenValidator real) : IExternalTok
 {
     public const string Token = "fake-apple-token";
 
-    public Task<ExternalIdentity> ValidateAsync(string provider, string idToken, CancellationToken ct = default) =>
+    public Task<ExternalIdentity> ValidateAsync(
+        string provider,
+        string idToken,
+        CancellationToken ct = default
+    ) =>
         provider == AuthProviders.Apple && idToken == Token
-            ? Task.FromResult(new ExternalIdentity(AuthProviders.Apple, "fake-apple-user", "fake.apple@example.com", true, "Fake Apple User"))
+            ? Task.FromResult(
+                new ExternalIdentity(
+                    AuthProviders.Apple,
+                    "fake-apple-user",
+                    "fake.apple@example.com",
+                    true,
+                    "Fake Apple User"
+                )
+            )
             : real.ValidateAsync(provider, idToken, ct);
 }

@@ -37,8 +37,10 @@ public class ProductCatalogRepository(AppDbContext db, TimeProvider timeProvider
     public Task<CatalogProduct?> GetProductAsync(Guid productId, CancellationToken ct = default) =>
         db.CatalogProducts.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId, ct);
 
-    public Task<CatalogProduct?> GetByBarcodeAsync(string barcode, CancellationToken ct = default) =>
-        db.CatalogProducts.AsNoTracking().FirstOrDefaultAsync(p => p.Barcode == barcode, ct);
+    public Task<CatalogProduct?> GetByBarcodeAsync(
+        string barcode,
+        CancellationToken ct = default
+    ) => db.CatalogProducts.AsNoTracking().FirstOrDefaultAsync(p => p.Barcode == barcode, ct);
 
     public async Task<IReadOnlyList<CatalogProduct>> SearchAsync(
         string? search,
@@ -55,7 +57,11 @@ public class ProductCatalogRepository(AppDbContext db, TimeProvider timeProvider
                 EF.Functions.ILike(p.Name, $"%{EscapeLike(search.Trim())}%", LikeEscape)
             );
 
-        return await products.OrderBy(p => p.Name).ThenBy(p => p.Barcode).Take(limit).ToListAsync(ct);
+        return await products
+            .OrderBy(p => p.Name)
+            .ThenBy(p => p.Barcode)
+            .Take(limit)
+            .ToListAsync(ct);
     }
 
     public async Task AddAsync(CatalogProduct product, CancellationToken ct = default)

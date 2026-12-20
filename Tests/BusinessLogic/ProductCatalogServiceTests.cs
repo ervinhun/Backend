@@ -68,7 +68,12 @@ public class ProductCatalogServiceTests(PostgresFixture database) : DatabaseTest
     public async Task Create_EmptyImageUrl_IsStoredAsNone()
     {
         var created = await Service.CreateAsync(
-            new CreateProductRequest { Barcode = "1", Name = "A", ImageUrl = "" }
+            new CreateProductRequest
+            {
+                Barcode = "1",
+                Name = "A",
+                ImageUrl = "",
+            }
         );
 
         Assert.Null(created.ImageUrl);
@@ -121,7 +126,9 @@ public class ProductCatalogServiceTests(PostgresFixture database) : DatabaseTest
     [Fact]
     public async Task GetByBarcode_Unknown_ThrowsNotFound()
     {
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() => Service.GetByBarcodeAsync("nope"));
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() =>
+            Service.GetByBarcodeAsync("nope")
+        );
 
         Assert.Equal("Product not found.", ex.Message);
     }
@@ -145,7 +152,12 @@ public class ProductCatalogServiceTests(PostgresFixture database) : DatabaseTest
     {
         var type = await AnyTypeAsync();
         await Service.CreateAsync(
-            new CreateProductRequest { Barcode = "1", Name = "Typed", ProductTypeId = type.Id }
+            new CreateProductRequest
+            {
+                Barcode = "1",
+                Name = "Typed",
+                ProductTypeId = type.Id,
+            }
         );
         await Service.CreateAsync(new CreateProductRequest { Barcode = "2", Name = "Untyped" });
 

@@ -198,7 +198,11 @@ public class FridgesEndpointsTests : DatabaseTest
         Assert.Equal(
             HttpStatusCode.Forbidden,
             (
-                await SendAsync(ben, HttpMethod.Post, $"/api/fridges/{fridge.Id}/RegenerateInviteCode")
+                await SendAsync(
+                    ben,
+                    HttpMethod.Post,
+                    $"/api/fridges/{fridge.Id}/RegenerateInviteCode"
+                )
             ).StatusCode
         );
         Assert.Equal(

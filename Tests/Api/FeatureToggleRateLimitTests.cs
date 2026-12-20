@@ -37,7 +37,13 @@ public class FeatureToggleRateLimitTests : DatabaseTest
     {
         var response = await _client.PostAsJsonAsync(
             "/api/auth/register",
-            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna" });
+            new
+            {
+                email = $"{Guid.NewGuid():N}@example.com",
+                password = "correct-horse",
+                displayName = "Anna",
+            }
+        );
         return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
     }
 

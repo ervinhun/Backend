@@ -8,7 +8,8 @@ namespace Api.Authentication;
 /// Resolved from DI per request (via <see cref="JwtBearerOptions.EventsType"/>),
 /// so it can take scoped services like the repository.
 /// </summary>
-public class AppJwtBearerEvents(IUserRepository users, IUserSessionRepository sessions) : JwtBearerEvents
+public class AppJwtBearerEvents(IUserRepository users, IUserSessionRepository sessions)
+    : JwtBearerEvents
 {
     // A signature-valid token stays valid until it expires, so also reject it once
     // its session has signed out or its account is soft-deleted or gone.

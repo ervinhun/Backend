@@ -4,7 +4,7 @@ using Npgsql;
 namespace BarcodeDbBuilder;
 
 /// <summary>
-/// Records each built country file in the <c>barcode_databases</c> table (db/migrations/V20), which is what
+/// Records each built country file in the <c>barcode_databases</c> table (db/migrations/V6), which is what
 /// <c>GET /api/barcode-databases</c> lists: product count, size and when the file was built.
 /// </summary>
 public static class MetadataRegistrar

@@ -22,7 +22,8 @@ public class FeatureFlagsEndpointsTests : DatabaseTest
     {
         _factory = new ApiFactory(database.ConnectionString);
         _client = _factory.CreateClient();
-        _flags = (FakeFeatureFlags)_factory.Services.GetRequiredService<FeatureHubHelper.IFeatureFlags>();
+        _flags = (FakeFeatureFlags)
+            _factory.Services.GetRequiredService<FeatureHubHelper.IFeatureFlags>();
     }
 
     public override async Task DisposeAsync()
@@ -35,15 +36,29 @@ public class FeatureFlagsEndpointsTests : DatabaseTest
     {
         var response = await _client.PostAsJsonAsync(
             "/api/auth/register",
-            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna" });
+            new
+            {
+                email = $"{Guid.NewGuid():N}@example.com",
+                password = "correct-horse",
+                displayName = "Anna",
+            }
+        );
         return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
     }
 
-    private Task<HttpResponseMessage> SendAsync(AuthResponse? caller, HttpMethod method, string url, object? body = null)
+    private Task<HttpResponseMessage> SendAsync(
+        AuthResponse? caller,
+        HttpMethod method,
+        string url,
+        object? body = null
+    )
     {
         var request = new HttpRequestMessage(method, url);
         if (caller is not null)
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", caller.AccessToken);
+            request.Headers.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                caller.AccessToken
+            );
         if (body is not null)
             request.Content = JsonContent.Create(body);
         return _client.SendAsync(request);
@@ -53,12 +68,19 @@ public class FeatureFlagsEndpointsTests : DatabaseTest
     public async Task CreateContainer_WhenFlagOff_Returns403_AndFlagGetsTheUserAsKey()
     {
         var anna = await RegisterAsync();
-        var fridge = (await (await SendAsync(anna, HttpMethod.Post, "/api/fridges", new { name = "Home" }))
-            .Content.ReadFromJsonAsync<FridgeResponse>())!;
+        var fridge = (
+            await (
+                await SendAsync(anna, HttpMethod.Post, "/api/fridges", new { name = "Home" })
+            ).Content.ReadFromJsonAsync<FridgeResponse>()
+        )!;
         _flags.Enabled = false;
 
-        var response = await SendAsync(anna, HttpMethod.Post, $"/api/fridges/{fridge.Id}/containers",
-            new { name = "Top shelf", type = "fridge" });
+        var response = await SendAsync(
+            anna,
+            HttpMethod.Post,
+            $"/api/fridges/{fridge.Id}/containers",
+            new { name = "Top shelf", type = "fridge" }
+        );
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
@@ -83,7 +105,11 @@ public class FeatureFlagsEndpointsTests : DatabaseTest
         var anna = await RegisterAsync();
         _flags.Enabled = enabled;
 
-        var response = await SendAsync(anna, HttpMethod.Get, "/feature-toggles/createContainer?country=Hungary");
+        var response = await SendAsync(
+            anna,
+            HttpMethod.Get,
+            "/feature-toggles/createContainer?country=Hungary"
+        );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(enabled, await response.Content.ReadFromJsonAsync<bool>());

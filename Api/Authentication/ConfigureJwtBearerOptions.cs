@@ -11,7 +11,8 @@ namespace Api.Authentication;
 /// <see cref="JwtOptions"/> from DI instead of raw config, so it uses the same
 /// issuer, audience and key that <see cref="JwtTokenService"/> signs with.
 /// </summary>
-public class ConfigureJwtBearerOptions(IOptions<JwtOptions> jwtOptions) : IConfigureNamedOptions<JwtBearerOptions>
+public class ConfigureJwtBearerOptions(IOptions<JwtOptions> jwtOptions)
+    : IConfigureNamedOptions<JwtBearerOptions>
 {
     public void Configure(string? name, JwtBearerOptions options)
     {

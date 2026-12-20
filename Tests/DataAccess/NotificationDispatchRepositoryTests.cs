@@ -69,12 +69,15 @@ public class NotificationDispatchRepositoryTests(PostgresFixture database) : Dat
             [NotificationStage.Warning, NotificationStage.Expiry],
             rows.Select(r => r.Stage).Order()
         );
-        Assert.All(rows, r =>
-        {
-            Assert.True(r.Sent);
-            Assert.Equal(1, r.DevicesNotifiedCount);
-            Assert.Equal(sentAt, r.SentAt);
-        });
+        Assert.All(
+            rows,
+            r =>
+            {
+                Assert.True(r.Sent);
+                Assert.Equal(1, r.DevicesNotifiedCount);
+                Assert.Equal(sentAt, r.SentAt);
+            }
+        );
     }
 
     [Fact]

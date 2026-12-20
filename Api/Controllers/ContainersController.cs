@@ -70,7 +70,11 @@ public class ContainersController(IContainerService containers, IFeatureFlags fe
     }
 
     [HttpDelete("{containerId:guid}")]
-    public async Task<IActionResult> DeleteContainer(Guid fridgeId, Guid containerId, CancellationToken ct)
+    public async Task<IActionResult> DeleteContainer(
+        Guid fridgeId,
+        Guid containerId,
+        CancellationToken ct
+    )
     {
         await containers.DeleteAsync(fridgeId, containerId, CurrentUserId, ct);
         return NoContent();

@@ -11,7 +11,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace BusinessLogic.Services;
 
-public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : ITokenService
+public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider)
+    : ITokenService
 {
     private readonly JwtOptions _options = options.Value;
     private readonly JsonWebTokenHandler _handler = new();
@@ -28,8 +29,7 @@ public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProv
             IssuedAt = now.UtcDateTime,
             NotBefore = now.UtcDateTime,
             Expires = expiresAt.UtcDateTime,
-            Subject = new ClaimsIdentity(
-            [
+            Subject = new ClaimsIdentity([
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Name, user.DefaultDisplayName),
@@ -39,7 +39,9 @@ public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProv
                 new Claim(JwtRegisteredClaimNames.Sid, sessionId.ToString()),
             ]),
             SigningCredentials = new SigningCredentials(
-                CreateSigningKey(_options.Secret), SecurityAlgorithms.HmacSha256),
+                CreateSigningKey(_options.Secret),
+                SecurityAlgorithms.HmacSha256
+            ),
         };
 
         return (_handler.CreateToken(descriptor), expiresAt);
@@ -49,7 +51,11 @@ public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProv
     {
         // 256 bits of randomness; opaque to the client, unlike the JWT access token.
         var token = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
-        return (token, HashRefreshToken(token), timeProvider.GetUtcNow().AddDays(_options.RefreshTokenDays));
+        return (
+            token,
+            HashRefreshToken(token),
+            timeProvider.GetUtcNow().AddDays(_options.RefreshTokenDays)
+        );
     }
 
     // A plain hash is enough (no salt/stretching): the token is random, not a guessable password.

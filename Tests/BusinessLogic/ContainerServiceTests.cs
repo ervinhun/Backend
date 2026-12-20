@@ -81,7 +81,11 @@ public class ContainerServiceTests(PostgresFixture database) : DatabaseTest(data
     {
         var fridge = await AddFridgeAsync();
 
-        var container = await Service.CreateAsync(fridge.Id, fridge.CreatedByUserId, Save("  Garage  ", "freezer"));
+        var container = await Service.CreateAsync(
+            fridge.Id,
+            fridge.CreatedByUserId,
+            Save("  Garage  ", "freezer")
+        );
 
         Assert.NotEqual(Guid.Empty, container.Id);
         Assert.Equal(fridge.Id, container.FridgeId);
@@ -102,7 +106,11 @@ public class ContainerServiceTests(PostgresFixture database) : DatabaseTest(data
     {
         var fridge = await AddFridgeAsync();
 
-        var container = await Service.CreateAsync(fridge.Id, fridge.CreatedByUserId, Save("Somewhere", type));
+        var container = await Service.CreateAsync(
+            fridge.Id,
+            fridge.CreatedByUserId,
+            Save("Somewhere", type)
+        );
 
         Assert.Equal(type.ToLowerInvariant(), container.Type);
     }
@@ -203,7 +211,11 @@ public class ContainerServiceTests(PostgresFixture database) : DatabaseTest(data
     public async Task Delete_RemovesTheContainer_AndCannotBeRepeated()
     {
         var fridge = await AddFridgeAsync();
-        var container = await Service.CreateAsync(fridge.Id, fridge.CreatedByUserId, Save("Gone soon"));
+        var container = await Service.CreateAsync(
+            fridge.Id,
+            fridge.CreatedByUserId,
+            Save("Gone soon")
+        );
 
         await Service.DeleteAsync(fridge.Id, container.Id, fridge.CreatedByUserId);
 

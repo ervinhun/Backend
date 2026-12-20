@@ -132,7 +132,11 @@ public class NotificationSettingsServiceTests(PostgresFixture database) : Databa
     {
         var fridge = await AddFridgeAsync();
         var ben = await AddMemberAsync(fridge);
-        await Service.UpdateAsync(fridge.Id, fridge.CreatedByUserId, Save("custom", recipients: ben.Id));
+        await Service.UpdateAsync(
+            fridge.Id,
+            fridge.CreatedByUserId,
+            Save("custom", recipients: ben.Id)
+        );
 
         var saved = await Service.UpdateAsync(
             fridge.Id,

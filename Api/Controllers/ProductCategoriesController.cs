@@ -1,6 +1,6 @@
+using Api.RateLimiting;
 using BusinessLogic.Dtos.Product;
 using BusinessLogic.Interfaces;
-using Api.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,6 +15,7 @@ namespace Api.Controllers;
 public class ProductCategoriesController(IProductCatalogService catalog) : ControllerBase
 {
     [HttpGet]
-    public async Task<IReadOnlyList<ProductCategoryResponse>> GetProductCategories(CancellationToken ct) =>
-        await catalog.GetCategoriesAsync(ct);
+    public async Task<IReadOnlyList<ProductCategoryResponse>> GetProductCategories(
+        CancellationToken ct
+    ) => await catalog.GetCategoriesAsync(ct);
 }

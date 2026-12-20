@@ -68,7 +68,9 @@ public class ProductControllersTests
     [Fact]
     public async Task ProductCategories_GetAll_ReturnsTheCategories()
     {
-        var result = await new ProductCategoriesController(_service).GetProductCategories(CancellationToken.None);
+        var result = await new ProductCategoriesController(_service).GetProductCategories(
+            CancellationToken.None
+        );
 
         Assert.Equal("Dairy", Assert.Single(result).Name);
     }
@@ -83,7 +85,10 @@ public class ProductControllersTests
         Assert.Equal(cts.Token, _service.LastToken);
         await products.GetByBarcode("1", cts.Token);
         Assert.Equal(cts.Token, _service.LastToken);
-        await products.CreateProduct(new CreateProductRequest { Barcode = "1", Name = "A" }, cts.Token);
+        await products.CreateProduct(
+            new CreateProductRequest { Barcode = "1", Name = "A" },
+            cts.Token
+        );
         Assert.Equal(cts.Token, _service.LastToken);
         await new ProductTypesController(_service).GetProductTypes(null, cts.Token);
         Assert.Equal(cts.Token, _service.LastToken);

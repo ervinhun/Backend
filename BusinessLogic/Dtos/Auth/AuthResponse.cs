@@ -9,4 +9,5 @@ public record AuthResponse(
     DateTimeOffset ExpiresAt,
     string RefreshToken,
     DateTimeOffset RefreshTokenExpiresAt,
-    UserDto User);
+    UserDto User
+);

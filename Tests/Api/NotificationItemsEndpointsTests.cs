@@ -44,7 +44,12 @@ public class NotificationItemsEndpointsTests : DatabaseTest
         return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
     }
 
-    private Task<HttpResponseMessage> SendAsync(AuthResponse caller, HttpMethod method, string url, object? body = null)
+    private Task<HttpResponseMessage> SendAsync(
+        AuthResponse caller,
+        HttpMethod method,
+        string url,
+        object? body = null
+    )
     {
         var request = new HttpRequestMessage(method, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", caller.AccessToken);
@@ -55,7 +60,12 @@ public class NotificationItemsEndpointsTests : DatabaseTest
 
     private async Task<(Guid FridgeId, Guid ItemId)> CreateFridgeWithItemAsync(AuthResponse owner)
     {
-        var response = await SendAsync(owner, HttpMethod.Post, "/api/fridges", new { name = "Home" });
+        var response = await SendAsync(
+            owner,
+            HttpMethod.Post,
+            "/api/fridges",
+            new { name = "Home" }
+        );
         var fridge = (await response.Content.ReadFromJsonAsync<FridgeResponse>())!;
 
         using var scope = _factory.Services.CreateScope();
@@ -99,7 +109,11 @@ public class NotificationItemsEndpointsTests : DatabaseTest
             }
         );
 
-        var response = await SendAsync(anna, HttpMethod.Get, $"/api/fridges/{fridgeId}/notification-items");
+        var response = await SendAsync(
+            anna,
+            HttpMethod.Get,
+            $"/api/fridges/{fridgeId}/notification-items"
+        );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = (await response.Content.ReadFromJsonAsync<JsonElement>());
@@ -117,7 +131,11 @@ public class NotificationItemsEndpointsTests : DatabaseTest
         var eve = await RegisterAsync("Eve");
         var (fridgeId, _) = await CreateFridgeWithItemAsync(anna);
 
-        var response = await SendAsync(eve, HttpMethod.Get, $"/api/fridges/{fridgeId}/notification-items");
+        var response = await SendAsync(
+            eve,
+            HttpMethod.Get,
+            $"/api/fridges/{fridgeId}/notification-items"
+        );
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

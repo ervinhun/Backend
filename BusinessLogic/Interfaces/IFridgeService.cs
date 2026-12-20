@@ -50,5 +50,10 @@ public interface IFridgeService
     );
 
     /// <summary>Members can remove themselves; only the owner can remove others.</summary>
-    Task RemoveMemberAsync(Guid fridgeId, Guid userId, Guid memberId, CancellationToken ct = default);
+    Task RemoveMemberAsync(
+        Guid fridgeId,
+        Guid userId,
+        Guid memberId,
+        CancellationToken ct = default
+    );
 }
