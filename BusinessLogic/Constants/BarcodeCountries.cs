@@ -7,7 +7,10 @@ namespace BusinessLogic.Constants;
 /// </summary>
 public static class BarcodeCountries
 {
-    public static readonly IReadOnlyDictionary<string, string> Names = new Dictionary<string, string>
+    public static readonly IReadOnlyDictionary<string, string> Names = new Dictionary<
+        string,
+        string
+    >
     {
         ["AL"] = "Albania",
         ["AD"] = "Andorra",
@@ -59,5 +62,6 @@ public static class BarcodeCountries
     };
 
     /// <summary>The tag Open Food Facts puts in <c>countries_tags</c> for a country, e.g. "en:czech-republic".</summary>
-    public static string OpenFoodFactsTag(string name) => "en:" + name.ToLowerInvariant().Replace(' ', '-');
+    public static string OpenFoodFactsTag(string name) =>
+        "en:" + name.ToLowerInvariant().Replace(' ', '-');
 }

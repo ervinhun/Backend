@@ -24,10 +24,12 @@ if (args.Length % 2 != 0 || args.Chunk(2).Any(p => !flags.Contains(p[0]) || p[1]
     return 1;
 }
 var options = new Dictionary<string, string>();
-foreach (var pair in args.Chunk(2)) options[pair[0]] = pair[1];
+foreach (var pair in args.Chunk(2))
+    options[pair[0]] = pair[1];
 string? Option(string name) => options.GetValueOrDefault(name);
 
-var db = Option("--db") ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+var db =
+    Option("--db") ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
 var dump = Option("--dump");
 long? limit = null;
 if (Option("--limit") is { } limitText)
@@ -44,25 +46,33 @@ if (Option("--out") is not { } output || db is null)
     Console.Error.WriteLine(usage);
     return 1;
 }
-if (limit is not null) output = output.TrimEnd('/') + "-sample";
+if (limit is not null)
+    output = output.TrimEnd('/') + "-sample";
 
-var countries = Option("--countries")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+var countries =
+    Option("--countries")
+        ?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? BarcodeCountries.Names.Keys.ToArray();
 if (countries.FirstOrDefault(c => !BarcodeCountries.Names.ContainsKey(c)) is { } unknown)
 {
-    Console.Error.WriteLine($"Unknown country code '{unknown}'. Known: {string.Join(' ', BarcodeCountries.Names.Keys)}");
+    Console.Error.WriteLine(
+        $"Unknown country code '{unknown}'. Known: {string.Join(' ', BarcodeCountries.Names.Keys)}"
+    );
     return 1;
 }
 
 if (dump is not null)
 {
     Stream file = File.OpenRead(dump);
-    if (dump.EndsWith(".gz", StringComparison.OrdinalIgnoreCase)) file = new GZipStream(file, CompressionMode.Decompress);
+    if (dump.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
+        file = new GZipStream(file, CompressionMode.Decompress);
     using var reader = new StreamReader(file);
 
     var counts = await DatabaseBuilder.BuildAsync(reader, output, countries, limit, Console.Out);
     foreach (var (code, count) in counts.OrderBy(c => c.Key))
-        Console.WriteLine($"{code} ({BarcodeCountries.Names[code]}): {count:N0} products{(count == 0 ? " (no file written)" : "")}");
+        Console.WriteLine(
+            $"{code} ({BarcodeCountries.Names[code]}): {count:N0} products{(count == 0 ? " (no file written)" : "")}"
+        );
 }
 
 if (limit is not null)

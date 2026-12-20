@@ -24,7 +24,8 @@ public class BarcodeDatabaseRateLimitTests : DatabaseTest
                 ["RateLimiting:BarcodeDatabase:PermitLimit"] = UserLimit.ToString(),
                 ["RateLimiting:BarcodeDatabase:IpPermitLimit"] = IpLimit.ToString(),
                 ["RateLimiting:BarcodeDatabase:WindowSeconds"] = "60",
-            });
+            }
+        );
         _client = _factory.CreateClient();
     }
 
@@ -45,7 +46,13 @@ public class BarcodeDatabaseRateLimitTests : DatabaseTest
     {
         var response = await _client.PostAsJsonAsync(
             "/api/auth/register",
-            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna" });
+            new
+            {
+                email = $"{Guid.NewGuid():N}@example.com",
+                password = "correct-horse",
+                displayName = "Anna",
+            }
+        );
         return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
     }
 
@@ -67,7 +74,10 @@ public class BarcodeDatabaseRateLimitTests : DatabaseTest
     {
         var anna = await RegisterAsync();
         for (var i = 0; i < IpLimit + 2; i++)
-            Assert.Equal(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/barcode-databases")).StatusCode);
+            Assert.Equal(
+                HttpStatusCode.Unauthorized,
+                (await _client.GetAsync("/api/barcode-databases")).StatusCode
+            );
 
         Assert.Equal(HttpStatusCode.OK, (await ListAsync(anna)).StatusCode);
     }
@@ -75,7 +85,13 @@ public class BarcodeDatabaseRateLimitTests : DatabaseTest
     [Fact]
     public async Task ManyAccountsOnOneIp_ShareAnIpLimit()
     {
-        var users = new[] { await RegisterAsync(), await RegisterAsync(), await RegisterAsync(), await RegisterAsync() };
+        var users = new[]
+        {
+            await RegisterAsync(),
+            await RegisterAsync(),
+            await RegisterAsync(),
+            await RegisterAsync(),
+        };
 
         var statuses = new List<HttpStatusCode>();
         foreach (var user in users)

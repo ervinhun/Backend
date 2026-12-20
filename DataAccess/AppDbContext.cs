@@ -211,7 +211,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             database.Property(d => d.Code).HasColumnName("code");
             database.Property(d => d.ProductCount).HasColumnName("product_count");
             database.Property(d => d.SizeBytes).HasColumnName("size_bytes");
-            database.Property(d => d.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+            database
+                .Property(d => d.UpdatedAt)
+                .HasColumnName("updated_at")
+                .HasDefaultValueSql("now()");
         });
 
         modelBuilder.Entity<ProductCategory>(category =>

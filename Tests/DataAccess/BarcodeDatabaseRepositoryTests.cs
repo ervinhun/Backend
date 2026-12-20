@@ -23,7 +23,8 @@ public class BarcodeDatabaseRepositoryTests(PostgresFixture database) : Database
         using var connection = new SqliteConnection($"Data Source={path};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
-        command.CommandText = "CREATE TABLE products(code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;";
+        command.CommandText =
+            "CREATE TABLE products(code TEXT PRIMARY KEY, name TEXT NOT NULL) WITHOUT ROWID;";
         for (var i = 0; i < products; i++)
             command.CommandText += $"INSERT INTO products VALUES ('{i:D13}', 'P{i}');";
         command.ExecuteNonQuery();
@@ -50,7 +51,8 @@ public class BarcodeDatabaseRepositoryTests(PostgresFixture database) : Database
         Assert.Equal(
             File.GetLastWriteTimeUtc(Path.Combine(_directory, "HU.db")),
             row.UpdatedAt.UtcDateTime,
-            TimeSpan.FromMicroseconds(1));
+            TimeSpan.FromMicroseconds(1)
+        );
     }
 
     [Fact]
@@ -81,7 +83,10 @@ public class BarcodeDatabaseRepositoryTests(PostgresFixture database) : Database
     {
         await using var db = Database.CreateDbContext();
 
-        await Assert.ThrowsAnyAsync<Exception>(() => db.Database.ExecuteSqlAsync(
-            $"INSERT INTO barcode_databases (code, product_count, size_bytes) VALUES ('hu', 1, 1)"));
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            db.Database.ExecuteSqlAsync(
+                $"INSERT INTO barcode_databases (code, product_count, size_bytes) VALUES ('hu', 1, 1)"
+            )
+        );
     }
 }

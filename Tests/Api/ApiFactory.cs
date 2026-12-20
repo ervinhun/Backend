@@ -29,7 +29,8 @@ public class ApiFactory(
 
         // No FeatureHub in tests: every flag is on.
         builder.ConfigureServices(services =>
-            services.Replace(ServiceDescriptor.Singleton<IFeatureFlags, FakeFeatureFlags>()));
+            services.Replace(ServiceDescriptor.Singleton<IFeatureFlags, FakeFeatureFlags>())
+        );
         builder.UseSetting("RateLimiting:Catalog:PermitLimit", "10000");
         builder.UseSetting("RateLimiting:Catalog:AnonymousIpPermitLimit", "10000");
         builder.UseSetting("RateLimiting:BarcodeDatabase:PermitLimit", "10000");

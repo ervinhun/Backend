@@ -22,7 +22,8 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
         File.WriteAllBytes(Path.Combine(_directory, "HU.db"), _file);
         _factory = new ApiFactory(
             database.ConnectionString,
-            new Dictionary<string, string?> { ["BarcodeDatabases:Directory"] = _directory });
+            new Dictionary<string, string?> { ["BarcodeDatabases:Directory"] = _directory }
+        );
         _client = _factory.CreateClient();
     }
 
@@ -36,7 +37,15 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
     private async Task AddRowAsync(string code, int count)
     {
         await using var db = Database.CreateDbContext();
-        db.BarcodeDatabases.Add(new() { Code = code, ProductCount = count, SizeBytes = 200, UpdatedAt = Built });
+        db.BarcodeDatabases.Add(
+            new()
+            {
+                Code = code,
+                ProductCount = count,
+                SizeBytes = 200,
+                UpdatedAt = Built,
+            }
+        );
         await db.SaveChangesAsync();
     }
 
@@ -44,9 +53,18 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
     {
         var response = await _client.PostAsJsonAsync(
             "/api/auth/register",
-            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna" });
+            new
+            {
+                email = $"{Guid.NewGuid():N}@example.com",
+                password = "correct-horse",
+                displayName = "Anna",
+            }
+        );
         var auth = (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            auth.AccessToken
+        );
     }
 
     [Theory]
@@ -62,12 +80,15 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
         await AddRowAsync("AT", 10); // recorded, but its file is gone
         await SignInAsync();
 
-        var list = await _client.GetFromJsonAsync<List<BarcodeDatabaseResponse>>("/api/barcode-databases");
+        var list = await _client.GetFromJsonAsync<List<BarcodeDatabaseResponse>>(
+            "/api/barcode-databases"
+        );
 
         var hungary = Assert.Single(list!);
         Assert.Equal(
             ("HU", "Hungary", (long)_file.Length, 482_013, Built),
-            (hungary.Code, hungary.Name, hungary.SizeBytes, hungary.ProductCount, hungary.UpdatedAt));
+            (hungary.Code, hungary.Name, hungary.SizeBytes, hungary.ProductCount, hungary.UpdatedAt)
+        );
     }
 
     [Fact]
@@ -106,6 +127,7 @@ public class BarcodeDatabasesEndpointsTests : DatabaseTest
 
         Assert.Equal(
             HttpStatusCode.NotFound,
-            (await _client.GetAsync($"/api/barcode-databases/{code}/download")).StatusCode);
+            (await _client.GetAsync($"/api/barcode-databases/{code}/download")).StatusCode
+        );
     }
 }

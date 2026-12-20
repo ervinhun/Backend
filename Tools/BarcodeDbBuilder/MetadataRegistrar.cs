@@ -17,7 +17,8 @@ public static class MetadataRegistrar
     public static async Task<IReadOnlyList<string>> RegisterAsync(
         string connectionString,
         string directory,
-        IEnumerable<string> codes)
+        IEnumerable<string> codes
+    )
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
@@ -26,7 +27,8 @@ public static class MetadataRegistrar
         foreach (var code in codes)
         {
             var path = Path.Combine(directory, code + ".db");
-            if (!File.Exists(path)) continue;
+            if (!File.Exists(path))
+                continue;
 
             await using var command = new NpgsqlCommand(
                 """
@@ -37,11 +39,15 @@ public static class MetadataRegistrar
                     size_bytes = EXCLUDED.size_bytes,
                     updated_at = EXCLUDED.updated_at
                 """,
-                connection);
+                connection
+            );
             command.Parameters.AddWithValue("code", code);
             command.Parameters.AddWithValue("count", CountProducts(path));
             command.Parameters.AddWithValue("size", new FileInfo(path).Length);
-            command.Parameters.AddWithValue("updated", new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero));
+            command.Parameters.AddWithValue(
+                "updated",
+                new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero)
+            );
             await command.ExecuteNonQueryAsync();
             registered.Add(code);
         }
@@ -50,7 +56,9 @@ public static class MetadataRegistrar
 
     private static int CountProducts(string path)
     {
-        using var connection = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
+        using var connection = new SqliteConnection(
+            $"Data Source={path};Mode=ReadOnly;Pooling=False"
+        );
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM products";

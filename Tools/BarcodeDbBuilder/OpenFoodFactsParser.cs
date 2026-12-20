@@ -24,8 +24,11 @@ public static class OpenFoodFactsParser
 
     private static Dictionary<string, string> LoadCategoryMap()
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("category-map.json")
-            ?? throw new InvalidOperationException("The embedded resource 'category-map.json' is missing.");
+        using var stream =
+            Assembly.GetExecutingAssembly().GetManifestResourceStream("category-map.json")
+            ?? throw new InvalidOperationException(
+                "The embedded resource 'category-map.json' is missing."
+            );
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
     }
 
@@ -48,7 +51,8 @@ public static class OpenFoodFactsParser
         using (doc)
         {
             var root = doc.RootElement;
-            if (root.ValueKind != JsonValueKind.Object) return null;
+            if (root.ValueKind != JsonValueKind.Object)
+                return null;
             var code = Text(root, "code");
             // Many products only have the name in their own language.
             var name = Text(root, "product_name");
@@ -65,7 +69,8 @@ public static class OpenFoodFactsParser
                 name,
                 Text(root, "quantity"),
                 Tags(root, "categories_tags"),
-                Tags(root, "countries_tags"));
+                Tags(root, "countries_tags")
+            );
         }
     }
 
@@ -80,7 +85,10 @@ public static class OpenFoodFactsParser
 
     private static string Text(JsonElement root, string property)
     {
-        if (!root.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.String)
+        if (
+            !root.TryGetProperty(property, out var value)
+            || value.ValueKind != JsonValueKind.String
+        )
             return string.Empty;
         var text = value.GetString()!.Trim();
         return text.Length > MaxTextLength ? text[..MaxTextLength] : text;
@@ -88,6 +96,10 @@ public static class OpenFoodFactsParser
 
     private static List<string> Tags(JsonElement root, string property) =>
         root.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Array
-            ? value.EnumerateArray().Where(t => t.ValueKind == JsonValueKind.String).Select(t => t.GetString()!).ToList()
+            ? value
+                .EnumerateArray()
+                .Where(t => t.ValueKind == JsonValueKind.String)
+                .Select(t => t.GetString()!)
+                .ToList()
             : [];
 }

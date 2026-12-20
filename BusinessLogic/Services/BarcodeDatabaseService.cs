@@ -15,10 +15,13 @@ public class BarcodeDatabaseService(
 {
     // Paths are built only from codes in BarcodeCountries, never from the request.
     // Absolute, as PhysicalFile refuses a relative path.
-    private string PathFor(string code) => Path.Combine(Path.GetFullPath(options.Value.Directory), code + ".db");
+    private string PathFor(string code) =>
+        Path.Combine(Path.GetFullPath(options.Value.Directory), code + ".db");
 
     // A row without its file (deleted by hand, or a volume that wasn't mounted) is not offered.
-    public async Task<IReadOnlyList<BarcodeDatabaseResponse>> ListAsync(CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<BarcodeDatabaseResponse>> ListAsync(
+        CancellationToken ct = default
+    ) =>
         (await databases.GetAllAsync(ct))
             .Where(d => BarcodeCountries.Names.ContainsKey(d.Code) && File.Exists(PathFor(d.Code)))
             .Select(d => new BarcodeDatabaseResponse

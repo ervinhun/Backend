@@ -20,10 +20,13 @@ public static class DatabaseBuilder
         string outputDirectory,
         IReadOnlyCollection<string> countryCodes,
         long? limit = null,
-        TextWriter? log = null)
+        TextWriter? log = null
+    )
     {
         Directory.CreateDirectory(outputDirectory);
-        var codeByTag = countryCodes.ToDictionary(c => BarcodeCountries.OpenFoodFactsTag(BarcodeCountries.Names[c]));
+        var codeByTag = countryCodes.ToDictionary(c =>
+            BarcodeCountries.OpenFoodFactsTag(BarcodeCountries.Names[c])
+        );
         var outputs = new Dictionary<string, Output>();
         try
         {
@@ -35,37 +38,46 @@ public static class DatabaseBuilder
             {
                 read++;
                 if (read % 200_000 == 0)
-                    log?.WriteLine($"{read:N0} lines, {outputs.Values.Sum(o => o.Count):N0} products kept");
+                    log?.WriteLine(
+                        $"{read:N0} lines, {outputs.Values.Sum(o => o.Count):N0} products kept"
+                    );
 
                 var product = OpenFoodFactsParser.Parse(line);
-                if (product is null) continue;
+                if (product is null)
+                    continue;
 
                 string? typeName = null;
                 var typed = false;
                 foreach (var tag in product.CountryTags)
                     if (codeByTag.TryGetValue(tag, out var code))
                     {
-                        if (!typed) (typeName, typed) = (OpenFoodFactsParser.TypeNameFor(product.CategoryTags), true);
+                        if (!typed)
+                            (typeName, typed) = (
+                                OpenFoodFactsParser.TypeNameFor(product.CategoryTags),
+                                true
+                            );
                         outputs[code].Add(product, typeName);
                     }
             }
 
             var counts = outputs.ToDictionary(o => o.Key, o => o.Value.Count);
-            foreach (var output in outputs.Values) output.Finish();
+            foreach (var output in outputs.Values)
+                output.Finish();
             return counts;
         }
         finally
         {
-            foreach (var output in outputs.Values) output.Dispose();
+            foreach (var output in outputs.Values)
+                output.Dispose();
         }
     }
 
     private const string LicenseComment =
-        "/* Contains information from Open Food Facts (https://world.openfoodfacts.org), made available under the " +
-        "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Individual contents are under " +
-        "the Database Contents License, https://opendatacommons.org/licenses/dbcl/1-0/. Derived databases must be shared " +
-        "under the same licence and keep this notice. The product_type values come from category-map.json and are part of " +
-        "this derived database. */";
+        "/* Contains information from Open Food Facts (https://world.openfoodfacts.org), made available under the "
+        + "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Individual contents are under "
+        + "the Database Contents License, https://opendatacommons.org/licenses/dbcl/1-0/. Derived databases must be shared "
+        + "under the same licence and keep this notice. The product_type values come from category-map.json and are part of "
+        + "this derived database. */";
 
     private sealed class Output : IDisposable
     {
@@ -85,17 +97,22 @@ public static class DatabaseBuilder
             _connection = new SqliteConnection($"Data Source={temp};Pooling=False");
             _connection.Open();
             // A throwaway build file: speed over crash safety.
-            Execute("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA locking_mode=EXCLUSIVE;");
+            Execute(
+                "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA locking_mode=EXCLUSIVE;"
+            );
             // SQLite keeps the CREATE text verbatim in sqlite_master (page 1): the comment sits at the file's start.
             Execute(
-                "CREATE TABLE products(" + LicenseComment +
-                " code TEXT PRIMARY KEY, name TEXT NOT NULL, quantity TEXT, product_type TEXT) WITHOUT ROWID");
+                "CREATE TABLE products("
+                    + LicenseComment
+                    + " code TEXT PRIMARY KEY, name TEXT NOT NULL, quantity TEXT, product_type TEXT) WITHOUT ROWID"
+            );
             _transaction = _connection.BeginTransaction();
             _insert = _connection.CreateCommand();
             _insert.Transaction = _transaction;
             _insert.CommandText =
                 "INSERT OR IGNORE INTO products(code, name, quantity, product_type) VALUES ($c, $n, $q, $t)";
-            foreach (var p in new[] { "$c", "$n", "$q", "$t" }) _insert.Parameters.Add(new SqliteParameter(p, null));
+            foreach (var p in new[] { "$c", "$n", "$q", "$t" })
+                _insert.Parameters.Add(new SqliteParameter(p, null));
         }
 
         public static Output Create(string directory, string code) =>
@@ -105,7 +122,8 @@ public static class DatabaseBuilder
         {
             _insert.Parameters["$c"].Value = product.Code;
             _insert.Parameters["$n"].Value = product.Name;
-            _insert.Parameters["$q"].Value = product.Quantity.Length == 0 ? DBNull.Value : product.Quantity;
+            _insert.Parameters["$q"].Value =
+                product.Quantity.Length == 0 ? DBNull.Value : product.Quantity;
             _insert.Parameters["$t"].Value = (object?)typeName ?? DBNull.Value;
             // 0 when the barcode is already in: a product is listed under several countries, not twice in one.
             Count += _insert.ExecuteNonQuery();
@@ -139,7 +157,8 @@ public static class DatabaseBuilder
             _insert.Dispose();
             _transaction.Dispose();
             _connection.Dispose();
-            if (!_finished) File.Delete(_temp);
+            if (!_finished)
+                File.Delete(_temp);
         }
     }
 }

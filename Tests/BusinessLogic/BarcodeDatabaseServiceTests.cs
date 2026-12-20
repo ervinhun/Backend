@@ -15,14 +15,25 @@ public class BarcodeDatabaseServiceTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     private static BarcodeDatabase Row(string code, int count = 1, long size = 10) =>
-        new() { Code = code, ProductCount = count, SizeBytes = size, UpdatedAt = Built };
+        new()
+        {
+            Code = code,
+            ProductCount = count,
+            SizeBytes = size,
+            UpdatedAt = Built,
+        };
 
-    private BarcodeDatabaseService Service(string? directory = null, params BarcodeDatabase[] rows) =>
+    private BarcodeDatabaseService Service(
+        string? directory = null,
+        params BarcodeDatabase[] rows
+    ) =>
         new(
             new FakeBarcodeDatabaseRepository(rows),
-            Options.Create(new BarcodeDatabaseOptions { Directory = directory ?? _directory }));
+            Options.Create(new BarcodeDatabaseOptions { Directory = directory ?? _directory })
+        );
 
-    private void WriteFile(string name) => File.WriteAllBytes(Path.Combine(_directory, name), new byte[10]);
+    private void WriteFile(string name) =>
+        File.WriteAllBytes(Path.Combine(_directory, name), new byte[10]);
 
     [Fact]
     public async Task List_ReturnsTheRecordedFigures_ByCountryName()
@@ -34,7 +45,10 @@ public class BarcodeDatabaseServiceTests : IDisposable
 
         Assert.Equal(["Austria", "Hungary"], list.Select(c => c.Name));
         var hungary = list[1];
-        Assert.Equal(("HU", 500, 100L, Built), (hungary.Code, hungary.ProductCount, hungary.SizeBytes, hungary.UpdatedAt));
+        Assert.Equal(
+            ("HU", 500, 100L, Built),
+            (hungary.Code, hungary.ProductCount, hungary.SizeBytes, hungary.UpdatedAt)
+        );
     }
 
     [Fact]

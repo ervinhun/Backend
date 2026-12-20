@@ -15,11 +15,16 @@ namespace Api.Controllers;
 public class BarcodeDatabasesController(IBarcodeDatabaseService databases) : ControllerBase
 {
     [HttpGet]
-    public async Task<IReadOnlyList<BarcodeDatabaseResponse>> GetBarcodeDatabases(CancellationToken ct) =>
-        await databases.ListAsync(ct);
+    public async Task<IReadOnlyList<BarcodeDatabaseResponse>> GetBarcodeDatabases(
+        CancellationToken ct
+    ) => await databases.ListAsync(ct);
 
     /// <summary>The SQLite file for one country, e.g. <c>HU</c>. Supports Range requests.</summary>
     [HttpGet("{code}/download")]
     public IActionResult DownloadBarcodeDatabase(string code) =>
-        PhysicalFile(databases.GetPath(code), "application/octet-stream", enableRangeProcessing: true);
+        PhysicalFile(
+            databases.GetPath(code),
+            "application/octet-stream",
+            enableRangeProcessing: true
+        );
 }

@@ -33,8 +33,11 @@ builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddAppOpenApi();
 
 // Data access
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection is not configured."
+    );
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddSingleton<IFeatureFlags, FeatureStateProvider>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -61,7 +64,8 @@ builder.Services.AddScoped<INotificationDispatchService, NotificationDispatchSer
 builder.Services.AddScoped<INotificationItemsService, NotificationItemsService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
-builder.Services.AddOptions<BarcodeDatabaseOptions>()
+builder
+    .Services.AddOptions<BarcodeDatabaseOptions>()
     .Bind(builder.Configuration.GetSection(BarcodeDatabaseOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
@@ -69,14 +73,16 @@ builder.Services.AddScoped<IBarcodeDatabaseRepository, BarcodeDatabaseRepository
 builder.Services.AddScoped<IBarcodeDatabaseService, BarcodeDatabaseService>();
 
 // Google / Apple sign-in. Singleton so the providers' signing keys stay cached.
-builder.Services.AddOptions<ExternalAuthOptions>()
+builder
+    .Services.AddOptions<ExternalAuthOptions>()
     .Bind(builder.Configuration.GetSection(ExternalAuthOptions.SectionName));
 if (builder.Environment.IsDevelopment())
 {
     // Lets the simulator sign in with a fake Apple token (see DevAppleTokenValidator).
     builder.Services.AddSingleton<OidcExternalTokenValidator>();
-    builder.Services.AddSingleton<IExternalTokenValidator>(sp =>
-        new DevAppleTokenValidator(sp.GetRequiredService<OidcExternalTokenValidator>()));
+    builder.Services.AddSingleton<IExternalTokenValidator>(sp => new DevAppleTokenValidator(
+        sp.GetRequiredService<OidcExternalTokenValidator>()
+    ));
 }
 else
 {
@@ -84,7 +90,8 @@ else
 }
 
 // JWT authentication
-builder.Services.AddOptions<JwtOptions>()
+builder
+    .Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
@@ -97,23 +104,28 @@ builder.Services.AddScoped<AppJwtBearerEvents>();
 builder.Services.AddAuthorization();
 
 // Rate limiting
-builder.Services.AddOptions<AuthRateLimitOptions>()
+builder
+    .Services.AddOptions<AuthRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(AuthRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddOptions<InviteCodeRateLimitOptions>()
+builder
+    .Services.AddOptions<InviteCodeRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(InviteCodeRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddOptions<FeatureToggleRateLimitOptions>()
+builder
+    .Services.AddOptions<FeatureToggleRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(FeatureToggleRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddOptions<CatalogRateLimitOptions>()
+builder
+    .Services.AddOptions<CatalogRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(CatalogRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddOptions<BarcodeDatabaseRateLimitOptions>()
+builder
+    .Services.AddOptions<BarcodeDatabaseRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(BarcodeDatabaseRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
@@ -121,7 +133,9 @@ builder.Services.AddRateLimiter(_ => { });
 builder.Services.ConfigureOptions<ConfigureRateLimiterOptions>();
 
 // The client's IP when the API runs behind a reverse proxy
-var reverseProxy = builder.Configuration.GetSection(ReverseProxyOptions.SectionName).Get<ReverseProxyOptions>() ?? new();
+var reverseProxy =
+    builder.Configuration.GetSection(ReverseProxyOptions.SectionName).Get<ReverseProxyOptions>()
+    ?? new();
 builder.Services.Configure<ForwardedHeadersOptions>(reverseProxy.Apply);
 
 var app = builder.Build();
@@ -142,7 +156,6 @@ if (!app.Environment.IsEnvironment("Testing") && !OpenApiExtensions.IsGenerating
     app.Services.GetRequiredService<IFeatureFlags>();
 }
 
-
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -155,15 +168,32 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 // After authentication, so a policy can count per user. Valid tokens get their DB checks before a 429.
 app.UseRateLimiter();
 
-app.MapGet("/", () => "Hello World!")
-    .ExcludeFromDescription();
+app.MapGet("/", () => "Hello World!").ExcludeFromDescription();
 
-app.MapGet("/feature-toggles/{feature}",
-        (IFeatureFlags flags, string feature, string? country, string? platform, string? version, string? planTier, ClaimsPrincipal user) =>
-            flags.IsEnabledAsync(feature, user.FindFirstValue(JwtRegisteredClaimNames.Sub), country, platform, version, planTier))
+app.MapGet(
+        "/feature-toggles/{feature}",
+        (
+            IFeatureFlags flags,
+            string feature,
+            string? country,
+            string? platform,
+            string? version,
+            string? planTier,
+            ClaimsPrincipal user
+        ) =>
+            flags.IsEnabledAsync(
+                feature,
+                user.FindFirstValue(JwtRegisteredClaimNames.Sub),
+                country,
+                platform,
+                version,
+                planTier
+            )
+    )
     .RequireAuthorization()
     .RequireRateLimiting(RateLimitPolicies.FeatureToggles)
     .WithName("FeatureToggles");

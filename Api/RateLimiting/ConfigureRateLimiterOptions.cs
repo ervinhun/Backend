@@ -19,6 +19,7 @@ public static class RateLimitPolicies
 
     /// <summary>Flag lookups through /feature-toggles/{feature}.</summary>
     public const string FeatureToggles = "feature-toggles";
+
     /// <summary>The product catalogue, which anyone may read, signed in or not.</summary>
     public const string Catalog = "catalog";
 
@@ -43,7 +44,8 @@ public class ConfigureRateLimiterOptions(
     IOptions<InviteCodeRateLimitOptions> inviteCodeOptions,
     IOptions<FeatureToggleRateLimitOptions> featureToggleOptions,
     IOptions<CatalogRateLimitOptions> catalogOptions,
-    IOptions<BarcodeDatabaseRateLimitOptions> barcodeDatabaseOptions) : IConfigureOptions<RateLimiterOptions>
+    IOptions<BarcodeDatabaseRateLimitOptions> barcodeDatabaseOptions
+) : IConfigureOptions<RateLimiterOptions>
 {
     public void Configure(RateLimiterOptions options)
     {
@@ -61,7 +63,8 @@ public class ConfigureRateLimiterOptions(
             RateLimitPolicies.Auth,
             auth.PermitLimit,
             auth.WindowSeconds,
-            ClientIp);
+            ClientIp
+        );
 
         // Per signed-in user, so people sharing an IP (a household, an office) don't share a budget
         // and one user can't use up another's. Counted in memory, so it resets on restart and each
@@ -71,7 +74,8 @@ public class ConfigureRateLimiterOptions(
             RateLimitPolicies.InviteCode,
             inviteCode.PermitLimit,
             inviteCode.WindowSeconds,
-            UserOrClientIp);
+            UserOrClientIp
+        );
 
         // Anonymous, so guests and signed-out apps can load it: per user when there's a token, else per device,
         // so people sharing an IP don't share a budget.
@@ -80,7 +84,8 @@ public class ConfigureRateLimiterOptions(
             RateLimitPolicies.Catalog,
             catalog.PermitLimit,
             catalog.WindowSeconds,
-            UserOrDevice);
+            UserOrDevice
+        );
 
         var featureToggles = featureToggleOptions.Value;
         AddFixedWindowPolicy(
@@ -88,7 +93,8 @@ public class ConfigureRateLimiterOptions(
             RateLimitPolicies.FeatureToggles,
             featureToggles.PermitLimit,
             featureToggles.WindowSeconds,
-            UserOrClientIp);
+            UserOrClientIp
+        );
 
         // Per signed-in user: a download is tens of MB.
         AddFixedWindowPolicy(
@@ -96,39 +102,53 @@ public class ConfigureRateLimiterOptions(
             RateLimitPolicies.BarcodeDatabase,
             barcodeDatabase.PermitLimit,
             barcodeDatabase.WindowSeconds,
-            UserOrClientIp);
+            UserOrClientIp
+        );
 
         // On top of the catalog policy, as a device id can be made up; and on top of the barcode database
         // policy, as accounts can be made up.
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             IsAnonymousCatalogRequest(context)
-                ? FixedWindow(ClientIp(context), catalog.AnonymousIpPermitLimit, catalog.WindowSeconds)
-                // Only requests with a token count, so junk without one cannot use up a shared IP's budget.
-                : context.Request.Path.StartsWithSegments("/api/barcode-databases")
-                    && context.Request.Headers.ContainsKey(HeaderNames.Authorization)
-                    ? FixedWindow("barcode-databases:" + ClientIp(context), barcodeDatabase.IpPermitLimit, barcodeDatabase.WindowSeconds)
-                    : RateLimitPartition.GetNoLimiter(string.Empty));
+                ? FixedWindow(
+                    ClientIp(context),
+                    catalog.AnonymousIpPermitLimit,
+                    catalog.WindowSeconds
+                )
+            // Only requests with a token count, so junk without one cannot use up a shared IP's budget.
+            : context.Request.Path.StartsWithSegments("/api/barcode-databases")
+            && context.Request.Headers.ContainsKey(HeaderNames.Authorization)
+                ? FixedWindow(
+                    "barcode-databases:" + ClientIp(context),
+                    barcodeDatabase.IpPermitLimit,
+                    barcodeDatabase.WindowSeconds
+                )
+            : RateLimitPartition.GetNoLimiter(string.Empty)
+        );
 
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = async (context, ct) =>
         {
             if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             {
-                context.HttpContext.Response.Headers.RetryAfter =
-                    ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                context.HttpContext.Response.Headers.RetryAfter = (
+                    (int)Math.Ceiling(retryAfter.TotalSeconds)
+                ).ToString(CultureInfo.InvariantCulture);
             }
 
-            var problemDetails = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
-            await problemDetails.TryWriteAsync(new ProblemDetailsContext
-            {
-                HttpContext = context.HttpContext,
-                ProblemDetails = new ProblemDetails
+            var problemDetails =
+                context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+            await problemDetails.TryWriteAsync(
+                new ProblemDetailsContext
                 {
-                    Status = StatusCodes.Status429TooManyRequests,
-                    Title = "Too many requests",
-                    Detail = "Too many attempts. Please wait a moment and try again.",
-                },
-            });
+                    HttpContext = context.HttpContext,
+                    ProblemDetails = new ProblemDetails
+                    {
+                        Status = StatusCodes.Status429TooManyRequests,
+                        Title = "Too many requests",
+                        Detail = "Too many attempts. Please wait a moment and try again.",
+                    },
+                }
+            );
         };
     }
 
@@ -159,11 +179,18 @@ public class ConfigureRateLimiterOptions(
         string policyName,
         int permitLimit,
         int windowSeconds,
-        Func<HttpContext, string> partitionKey) =>
-        options.AddPolicy(policyName, context =>
-            FixedWindow(partitionKey(context), permitLimit, windowSeconds));
+        Func<HttpContext, string> partitionKey
+    ) =>
+        options.AddPolicy(
+            policyName,
+            context => FixedWindow(partitionKey(context), permitLimit, windowSeconds)
+        );
 
-    private static RateLimitPartition<string> FixedWindow(string partitionKey, int permitLimit, int windowSeconds) =>
+    private static RateLimitPartition<string> FixedWindow(
+        string partitionKey,
+        int permitLimit,
+        int windowSeconds
+    ) =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey,
             _ => new FixedWindowRateLimiterOptions
@@ -171,5 +198,6 @@ public class ConfigureRateLimiterOptions(
                 PermitLimit = permitLimit,
                 Window = TimeSpan.FromSeconds(windowSeconds),
                 QueueLimit = 0,
-            });
+            }
+        );
 }
