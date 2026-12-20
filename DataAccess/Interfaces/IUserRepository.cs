@@ -13,7 +13,11 @@ public interface IUserRepository
     Task<bool> EmailExistsAsync(string email, CancellationToken ct = default);
 
     /// <summary>Finds the non-deleted user an active, non-deleted external login belongs to.</summary>
-    Task<User?> GetByLoginAsync(string provider, string providerUserId, CancellationToken ct = default);
+    Task<User?> GetByLoginAsync(
+        string provider,
+        string providerUserId,
+        CancellationToken ct = default
+    );
 
     /// <summary>Inserts the user together with any entries in <see cref="User.Logins"/>.</summary>
     Task<User> AddAsync(User user, CancellationToken ct = default);
@@ -35,5 +39,9 @@ public interface IUserRepository
     /// name, password, logins and devices are wiped. The row stays, anonymised, as items and fridges point to it.
     /// Returns <see cref="DeleteAccountStatus.OwnsSharedFridge"/> and changes nothing if they own a fridge with other members.
     /// </summary>
-    Task<DeleteAccountStatus> DeleteAccountAsync(Guid id, DateTimeOffset now, CancellationToken ct = default);
+    Task<DeleteAccountStatus> DeleteAccountAsync(
+        Guid id,
+        DateTimeOffset now,
+        CancellationToken ct = default
+    );
 }

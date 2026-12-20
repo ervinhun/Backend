@@ -36,7 +36,8 @@ public class NotificationItemsService(
         var enabled = (await users.GetByIdAsync(userId, ct))?.NotificationsEnabled ?? false;
 
         var active = await items.GetForFridgeAsync(fridgeId, ItemStatus.Active, ct: ct);
-        var visible = !enabled ? []
+        var visible = !enabled
+            ? []
             : config.RecipientsScope switch
             {
                 RecipientsScope.AllMembers => active,
@@ -58,7 +59,8 @@ public class NotificationItemsService(
                 {
                     Id = i.Id,
                     ExpiryDate = i.ExpiryDate,
-                    SkipWarning = i.ExpiryDate.DayNumber - i.AddedAt.DayNumber <= config.WarningDaysBefore,
+                    SkipWarning =
+                        i.ExpiryDate.DayNumber - i.AddedAt.DayNumber <= config.WarningDaysBefore,
                 }),
             ],
         };

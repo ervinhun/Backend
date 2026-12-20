@@ -18,17 +18,32 @@ public class InMemoryUserSessionRepository : IUserSessionRepository
         return Task.FromResult(session);
     }
 
-    public Task<UserSession?> GetByRefreshTokenHashAsync(string tokenHash, CancellationToken ct = default) =>
-        Task.FromResult(_sessions.Values.FirstOrDefault(d =>
-            d.DeletedAt is null && d.RefreshTokenHash == tokenHash));
+    public Task<UserSession?> GetByRefreshTokenHashAsync(
+        string tokenHash,
+        CancellationToken ct = default
+    ) =>
+        Task.FromResult(
+            _sessions.Values.FirstOrDefault(d =>
+                d.DeletedAt is null && d.RefreshTokenHash == tokenHash
+            )
+        );
 
     public Task<bool> TryRotateRefreshTokenAsync(
-        Guid sessionId, string currentHash, string newHash, DateTimeOffset expiresAt, DateTimeOffset now,
-        CancellationToken ct = default)
+        Guid sessionId,
+        string currentHash,
+        string newHash,
+        DateTimeOffset expiresAt,
+        DateTimeOffset now,
+        CancellationToken ct = default
+    )
     {
         lock (_lock)
         {
-            if (!_sessions.TryGetValue(sessionId, out var d) || d.DeletedAt is not null || d.RefreshTokenHash != currentHash)
+            if (
+                !_sessions.TryGetValue(sessionId, out var d)
+                || d.DeletedAt is not null
+                || d.RefreshTokenHash != currentHash
+            )
                 return Task.FromResult(false);
             d.RefreshTokenHash = newHash;
             d.RefreshTokenExpiresAt = expiresAt;
@@ -37,20 +52,37 @@ public class InMemoryUserSessionRepository : IUserSessionRepository
         }
     }
 
-    public Task<IReadOnlyList<UserSession>> ListSignedInAsync(Guid userId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<UserSession>>(_sessions.Values
-            .Where(d => d.UserId == userId && d.DeletedAt is null)
-            .OrderByDescending(d => d.LastSeenAt ?? d.CreatedAt).ToList());
+    public Task<IReadOnlyList<UserSession>> ListSignedInAsync(
+        Guid userId,
+        CancellationToken ct = default
+    ) =>
+        Task.FromResult<IReadOnlyList<UserSession>>(
+            _sessions
+                .Values.Where(d => d.UserId == userId && d.DeletedAt is null)
+                .OrderByDescending(d => d.LastSeenAt ?? d.CreatedAt)
+                .ToList()
+        );
 
-    public Task SignOutOthersAsync(Guid userId, Guid keepSessionId, DateTimeOffset now, CancellationToken ct = default)
+    public Task SignOutOthersAsync(
+        Guid userId,
+        Guid keepSessionId,
+        DateTimeOffset now,
+        CancellationToken ct = default
+    )
     {
         foreach (var d in _sessions.Values.Where(d => d.UserId == userId && d.Id != keepSessionId))
             SignOutAsync(d.Id, now, ct);
         return Task.CompletedTask;
     }
 
-    public Task<bool> IsSignedInAsync(Guid sessionId, Guid userId, CancellationToken ct = default) =>
-        Task.FromResult(_sessions.TryGetValue(sessionId, out var d) && d.UserId == userId && d.DeletedAt is null);
+    public Task<bool> IsSignedInAsync(
+        Guid sessionId,
+        Guid userId,
+        CancellationToken ct = default
+    ) =>
+        Task.FromResult(
+            _sessions.TryGetValue(sessionId, out var d) && d.UserId == userId && d.DeletedAt is null
+        );
 
     public Task SignOutAsync(Guid sessionId, DateTimeOffset now, CancellationToken ct = default)
     {

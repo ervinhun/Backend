@@ -146,7 +146,10 @@ public class NotificationItemsServiceTests(PostgresFixture database) : DatabaseT
         var bens = await AddItemAsync(container, ben);
         await SaveSettingsAsync(fridge, RecipientsScope.AdderAndOwners);
 
-        Assert.Equal([bens.Id], (await Service.GetAsync(fridge.Id, ben.Id)).Items.Select(i => i.Id));
+        Assert.Equal(
+            [bens.Id],
+            (await Service.GetAsync(fridge.Id, ben.Id)).Items.Select(i => i.Id)
+        );
         Assert.Equal(
             new[] { annas.Id, bens.Id }.Order(),
             (await Service.GetAsync(fridge.Id, owner.Id)).Items.Select(i => i.Id).Order()
@@ -181,7 +184,10 @@ public class NotificationItemsServiceTests(PostgresFixture database) : DatabaseT
         await AddItemAsync(container, owner);
         Assert.Single((await Service.GetAsync(fridge.Id, owner.Id)).Items);
 
-        await new UserRepository(Database.CreateDbContext()).SetNotificationsEnabledAsync(owner.Id, false);
+        await new UserRepository(Database.CreateDbContext()).SetNotificationsEnabledAsync(
+            owner.Id,
+            false
+        );
 
         var response = await Service.GetAsync(fridge.Id, owner.Id);
         Assert.Empty(response.Items);
