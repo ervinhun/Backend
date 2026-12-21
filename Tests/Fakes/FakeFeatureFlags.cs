@@ -8,6 +8,7 @@ public class FakeFeatureFlags : IFeatureFlags
     public string? LastFeature { get; private set; }
     public string? LastRequestId { get; private set; }
     public string? LastCountry { get; private set; }
+    public string? LastPlatform { get; private set; }
 
     public Task<bool> IsEnabledAsync(string featureKey, string? requestId = null, string? countryName = null,
         string? platform = null, string? version = null, string? planTier = null)
@@ -15,6 +16,7 @@ public class FakeFeatureFlags : IFeatureFlags
         LastFeature = featureKey;
         LastRequestId = requestId;
         LastCountry = countryName;
+        LastPlatform = platform;
         return Task.FromResult(Enabled);
     }
 }

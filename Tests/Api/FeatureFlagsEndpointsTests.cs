@@ -68,6 +68,37 @@ public class FeatureFlagsEndpointsTests : DatabaseTest
     }
 
     [Fact]
+    public async Task Register_WhenEmailLoginOff_Returns403_AndPassesPlatform()
+    {
+        _flags.Enabled = false;
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna", platform = "ios" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Feature not enabled", problem!.Title);
+        Assert.Equal("emailLogin", _flags.LastFeature);
+        Assert.Equal("ios", _flags.LastPlatform);
+    }
+
+    [Fact]
+    public async Task Login_WhenEmailLoginOff_Returns403()
+    {
+        var anna = await RegisterAsync();
+        _flags.Enabled = false;
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { email = anna.User.Email, password = "correct-horse", platform = "android" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("emailLogin", _flags.LastFeature);
+        Assert.Equal("android", _flags.LastPlatform);
+    }
+
+    [Fact]
     public async Task FeatureToggle_RequiresLogin()
     {
         var response = await SendAsync(null, HttpMethod.Get, "/feature-toggles/createContainer");
