@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using Api.RateLimiting;
 using BusinessLogic.Dtos.Auth;
+using BusinessLogic.Exceptions;
 using BusinessLogic.Interfaces;
+using FeatureHubHelper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -11,15 +13,22 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(IAuthService authService) : ControllerBase
+public class AuthController(IAuthService authService, IFeatureFlags featureFlags) : ControllerBase
 {
+    // Email and password sign-up and sign-in can be switched off in FeatureHub, leaving only Google and Apple.
+    private const string EmailLoginFeature = "emailLogin";
+
     [HttpPost(nameof(Register))]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<ActionResult<AuthResponse>> Register(
         RegisterRequest request,
         CancellationToken ct
-    ) => await authService.RegisterAsync(request, ct);
+    )
+    {
+        await EnsureEmailLoginEnabledAsync(request.Platform);
+        return await authService.RegisterAsync(request, ct);
+    }
 
     [HttpPost(nameof(Login))]
     [AllowAnonymous]
@@ -27,7 +36,11 @@ public class AuthController(IAuthService authService) : ControllerBase
     public async Task<ActionResult<AuthResponse>> Login(
         LoginRequest request,
         CancellationToken ct
-    ) => await authService.LoginAsync(request, ct);
+    )
+    {
+        await EnsureEmailLoginEnabledAsync(request.Platform);
+        return await authService.LoginAsync(request, ct);
+    }
 
     /// <summary>Signs in with a Google or Apple ID token obtained by the app.</summary>
     [HttpPost(nameof(ExternalLogin))]
@@ -128,5 +141,13 @@ public class AuthController(IAuthService authService) : ControllerBase
 
         await authService.LogoutAsync(sessionId, ct);
         return NoContent();
+    }
+
+    private async Task EnsureEmailLoginEnabledAsync(string? platform)
+    {
+        if (!await featureFlags.IsEnabledAsync(EmailLoginFeature, platform: platform))
+        {
+            throw new FeatureNotEnabledException(EmailLoginFeature);
+        }
     }
 }
