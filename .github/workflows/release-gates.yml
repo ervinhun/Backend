@@ -66,13 +66,15 @@ jobs:
             -baselineOnMigrate=true -connectRetries=60 migrate
 
       - name: Start the API the way production does
+        env:
+          FEATUREHUB_URL: ${{ secrets.FEATUREHUB_URL }}
+          FEATUREHUB_API_KEY: ${{ secrets.FEATUREHUB_API_KEY_GATE }}
         run: |
           docker run -d --name api --network gate -p 8080:8080 \
             -e ASPNETCORE_ENVIRONMENT=Production \
             -e "ConnectionStrings__DefaultConnection=Host=db;Database=fridgefriend;Username=fridgefriend;Password=$DB_PASSWORD" \
             -e "Jwt__Secret=$(openssl rand -base64 48)" \
-            -e "FEATUREHUB_URL=${{ secrets.FEATUREHUB_URL }}" \
-            -e "FEATUREHUB_API_KEY=${{ secrets.FEATUREHUB_API_KEY_GATE }}" \
+            -e FEATUREHUB_URL -e FEATUREHUB_API_KEY \
             fridgefriend-api:gate
 
       # WRITE=1: only here, in a throw-away database
