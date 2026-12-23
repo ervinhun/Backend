@@ -6,4 +6,5 @@ public record ExternalIdentity(
     string ProviderUserId,
     string? Email,
     bool EmailVerified,
-    string? Name);
+    string? Name
+);

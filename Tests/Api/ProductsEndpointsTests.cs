@@ -119,18 +119,30 @@ public class ProductsEndpointsTests : DatabaseTest
     {
         var anna = await RegisterAsync();
         var first = await (
-            await SendAsync(anna, HttpMethod.Post, "/api/products", new { barcode = "1", name = "Old" })
+            await SendAsync(
+                anna,
+                HttpMethod.Post,
+                "/api/products",
+                new { barcode = "1", name = "Old" }
+            )
         ).Content.ReadFromJsonAsync<ProductResponse>();
         using (var scope = _factory.Services.CreateScope())
             await scope
                 .ServiceProvider.GetRequiredService<AppDbContext>()
-                .CatalogProducts.ExecuteUpdateAsync(s => s.SetProperty(p => p.DeletedAt, DateTimeOffset.UtcNow));
+                .CatalogProducts.ExecuteUpdateAsync(s =>
+                    s.SetProperty(p => p.DeletedAt, DateTimeOffset.UtcNow)
+                );
         Assert.Equal(
             HttpStatusCode.NotFound,
             (await SendAsync(anna, HttpMethod.Get, "/api/products/1")).StatusCode
         );
 
-        var response = await SendAsync(anna, HttpMethod.Post, "/api/products", new { barcode = "1", name = "New" });
+        var response = await SendAsync(
+            anna,
+            HttpMethod.Post,
+            "/api/products",
+            new { barcode = "1", name = "New" }
+        );
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var restored = (await response.Content.ReadFromJsonAsync<ProductResponse>())!;

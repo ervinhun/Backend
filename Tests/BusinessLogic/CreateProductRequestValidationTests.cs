@@ -5,7 +5,11 @@ namespace Tests.BusinessLogic;
 
 public class CreateProductRequestValidationTests
 {
-    private static bool IsValid(string? barcode = "5901234123457", string? name = "Milk", string? imageUrl = null)
+    private static bool IsValid(
+        string? barcode = "5901234123457",
+        string? name = "Milk",
+        string? imageUrl = null
+    )
     {
         var request = new CreateProductRequest
         {
@@ -40,7 +44,8 @@ public class CreateProductRequestValidationTests
         Assert.False(IsValid(barcode: barcode));
 
     [Fact]
-    public void Barcode_OverMaxLength_IsInvalid() => Assert.False(IsValid(barcode: new string('1', 65)));
+    public void Barcode_OverMaxLength_IsInvalid() =>
+        Assert.False(IsValid(barcode: new string('1', 65)));
 
     [Theory]
     [InlineData(null)]

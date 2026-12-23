@@ -17,7 +17,11 @@ public class FakeExternalTokenValidator : IExternalTokenValidator
         return token;
     }
 
-    public Task<ExternalIdentity> ValidateAsync(string provider, string idToken, CancellationToken ct = default) =>
+    public Task<ExternalIdentity> ValidateAsync(
+        string provider,
+        string idToken,
+        CancellationToken ct = default
+    ) =>
         _tokens.TryGetValue(idToken, out var identity) && identity.Provider == provider
             ? Task.FromResult(identity)
             : throw new UnauthorizedException("Invalid sign-in token.");

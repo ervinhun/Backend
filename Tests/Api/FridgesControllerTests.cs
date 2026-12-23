@@ -102,7 +102,11 @@ public class FridgesControllerTests
     public async Task Update_Owner_ReturnsUpdatedFridge()
     {
         var result = await ControllerFor(_ownerId)
-            .UpdateFridge(_fridgeId, new SaveFridgeRequest { Name = "Renamed" }, CancellationToken.None);
+            .UpdateFridge(
+                _fridgeId,
+                new SaveFridgeRequest { Name = "Renamed" },
+                CancellationToken.None
+            );
 
         Assert.Equal("Renamed", result.Value!.Name);
     }
@@ -167,5 +171,4 @@ public class FridgesControllerTests
         Assert.IsType<NoContentResult>(result);
         Assert.Contains(nameof(FakeFridgeService.RemoveMemberAsync), _service.Calls);
     }
-
 }

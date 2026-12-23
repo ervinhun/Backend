@@ -41,8 +41,11 @@ public class SaveNotificationSettingsRequestValidationTests
     [InlineData(6, -1, "all_members")]
     [InlineData(6, 1, "")]
     [InlineData(6, 1, "everyone")]
-    public void OutOfRangeDaysOrUnknownScope_FailsValidation(int warning, int danger, string scope) =>
-        Assert.NotEmpty(Validate(warning, danger, scope));
+    public void OutOfRangeDaysOrUnknownScope_FailsValidation(
+        int warning,
+        int danger,
+        string scope
+    ) => Assert.NotEmpty(Validate(warning, danger, scope));
 
     [Theory]
     [InlineData(3, 3)]

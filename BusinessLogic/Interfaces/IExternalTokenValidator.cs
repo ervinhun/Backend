@@ -8,5 +8,9 @@ public interface IExternalTokenValidator
     /// Verifies a Google or Apple ID token (signature, issuer, audience, lifetime).
     /// Throws <see cref="Exceptions.UnauthorizedException"/> if it is not valid.
     /// </summary>
-    Task<ExternalIdentity> ValidateAsync(string provider, string idToken, CancellationToken ct = default);
+    Task<ExternalIdentity> ValidateAsync(
+        string provider,
+        string idToken,
+        CancellationToken ct = default
+    );
 }

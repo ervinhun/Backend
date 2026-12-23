@@ -1,6 +1,6 @@
 namespace DataAccess.Entities;
 
-/// <summary>Maps the <c>barcode_databases</c> table (db/migrations/V20__barcode_databases.sql): one built country file.</summary>
+/// <summary>Maps the <c>barcode_databases</c> table (db/migrations/V6__barcode_databases.sql): one built country file.</summary>
 public class BarcodeDatabase
 {
     /// <summary>ISO 3166-1 alpha-2, upper case.</summary>

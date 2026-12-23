@@ -19,9 +19,9 @@ public class FakeProductCatalogService : IProductCatalogService
     )
     {
         Record(nameof(GetCategoriesAsync), ct);
-        return Task.FromResult<IReadOnlyList<ProductCategoryResponse>>(
-            [new ProductCategoryResponse { Id = Guid.NewGuid(), Name = "Dairy" }]
-        );
+        return Task.FromResult<IReadOnlyList<ProductCategoryResponse>>([
+            new ProductCategoryResponse { Id = Guid.NewGuid(), Name = "Dairy" },
+        ]);
     }
 
     public Task<IReadOnlyList<ProductTypeResponse>> GetTypesAsync(
@@ -31,9 +31,14 @@ public class FakeProductCatalogService : IProductCatalogService
     {
         Record(nameof(GetTypesAsync), ct);
         LastCategoryId = categoryId;
-        return Task.FromResult<IReadOnlyList<ProductTypeResponse>>(
-            [new ProductTypeResponse { Id = Guid.NewGuid(), Name = "Milk", DefaultExpiryDays = 7 }]
-        );
+        return Task.FromResult<IReadOnlyList<ProductTypeResponse>>([
+            new ProductTypeResponse
+            {
+                Id = Guid.NewGuid(),
+                Name = "Milk",
+                DefaultExpiryDays = 7,
+            },
+        ]);
     }
 
     public Task<ProductResponse> GetByBarcodeAsync(string barcode, CancellationToken ct = default)

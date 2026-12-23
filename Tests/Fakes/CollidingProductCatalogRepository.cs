@@ -11,8 +11,9 @@ namespace Tests.Fakes;
 public class CollidingProductCatalogRepository(IProductCatalogRepository inner)
     : IProductCatalogRepository
 {
-    public Task<IReadOnlyList<ProductCategory>> GetCategoriesAsync(CancellationToken ct = default) =>
-        inner.GetCategoriesAsync(ct);
+    public Task<IReadOnlyList<ProductCategory>> GetCategoriesAsync(
+        CancellationToken ct = default
+    ) => inner.GetCategoriesAsync(ct);
 
     public Task<IReadOnlyList<ProductType>> GetTypesAsync(
         Guid? categoryId = null,
@@ -31,8 +32,10 @@ public class CollidingProductCatalogRepository(IProductCatalogRepository inner)
     public Task<CatalogProduct?> GetProductAsync(Guid productId, CancellationToken ct = default) =>
         inner.GetProductAsync(productId, ct);
 
-    public Task<CatalogProduct?> GetByBarcodeAsync(string barcode, CancellationToken ct = default) =>
-        Task.FromResult<CatalogProduct?>(null);
+    public Task<CatalogProduct?> GetByBarcodeAsync(
+        string barcode,
+        CancellationToken ct = default
+    ) => Task.FromResult<CatalogProduct?>(null);
 
     public Task<IReadOnlyList<CatalogProduct>> SearchAsync(
         string? search,

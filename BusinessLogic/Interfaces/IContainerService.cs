@@ -28,10 +28,5 @@ public interface IContainerService
         SaveContainerRequest request,
         CancellationToken ct = default
     );
-    Task DeleteAsync(
-        Guid fridgeId,
-        Guid containerId,
-        Guid userId,
-        CancellationToken ct = default
-    );
+    Task DeleteAsync(Guid fridgeId, Guid containerId, Guid userId, CancellationToken ct = default);
 }

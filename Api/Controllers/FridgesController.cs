@@ -39,16 +39,15 @@ public class FridgesController(IFridgeService fridges) : ControllerBase
     ) => await fridges.JoinAsync(CurrentUserId, request, ct);
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<FridgeResponse>> GetFridge(Guid id, CancellationToken ct)
-        => await fridges.GetAsync(id, CurrentUserId, ct);
+    public async Task<ActionResult<FridgeResponse>> GetFridge(Guid id, CancellationToken ct) =>
+        await fridges.GetAsync(id, CurrentUserId, ct);
 
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<FridgeResponse>> UpdateFridge(
         Guid id,
         SaveFridgeRequest request,
         CancellationToken ct
-    )
-        => await fridges.UpdateAsync(id, CurrentUserId, request, ct);
+    ) => await fridges.UpdateAsync(id, CurrentUserId, request, ct);
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteFridge(Guid id, CancellationToken ct)
@@ -62,8 +61,7 @@ public class FridgesController(IFridgeService fridges) : ControllerBase
     public async Task<ActionResult<FridgeResponse>> RegenerateInviteCode(
         Guid id,
         CancellationToken ct
-    )
-        => await fridges.RegenerateInviteCodeAsync(id, CurrentUserId, ct);
+    ) => await fridges.RegenerateInviteCodeAsync(id, CurrentUserId, ct);
 
     [HttpGet("{id:guid}/members")]
     public async Task<ActionResult<IReadOnlyList<FridgeMemberResponse>>> GetMembers(
@@ -80,8 +78,7 @@ public class FridgesController(IFridgeService fridges) : ControllerBase
         Guid userId,
         UpdateMemberRightsRequest request,
         CancellationToken ct
-    )
-        => await fridges.UpdateMemberRightsAsync(id, CurrentUserId, userId, request, ct);
+    ) => await fridges.UpdateMemberRightsAsync(id, CurrentUserId, userId, request, ct);
 
     [HttpDelete("{id:guid}/members/{userId:guid}")]
     public async Task<IActionResult> RemoveMember(Guid id, Guid userId, CancellationToken ct)

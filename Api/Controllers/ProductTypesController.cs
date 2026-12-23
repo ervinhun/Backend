@@ -1,6 +1,6 @@
+using Api.RateLimiting;
 using BusinessLogic.Dtos.Product;
 using BusinessLogic.Interfaces;
-using Api.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

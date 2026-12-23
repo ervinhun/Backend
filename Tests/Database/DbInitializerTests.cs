@@ -14,7 +14,8 @@ public class DbInitializerTests(PostgresFixture database) : DatabaseTest(databas
         await using var blocker = Database.CreateDbContext();
         await using var transaction = await blocker.Database.BeginTransactionAsync();
         await blocker.Database.ExecuteSqlRawAsync(
-            "LOCK TABLE product_categories, product_types IN ROW EXCLUSIVE MODE");
+            "LOCK TABLE product_categories, product_types IN ROW EXCLUSIVE MODE"
+        );
 
         await using var db = Database.CreateDbContext();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -26,7 +27,10 @@ public class DbInitializerTests(PostgresFixture database) : DatabaseTest(databas
     {
         await using var db = Database.CreateDbContext();
         var before = await db.ProductTypes.IgnoreQueryFilters().CountAsync();
-        Assert.Equal(1, await db.ProductTypes.Where(t => t.Name == SeededType).ExecuteDeleteAsync());
+        Assert.Equal(
+            1,
+            await db.ProductTypes.Where(t => t.Name == SeededType).ExecuteDeleteAsync()
+        );
 
         await DbInitializer.SeedAsync(db);
 
@@ -49,7 +53,9 @@ public class DbInitializerTests(PostgresFixture database) : DatabaseTest(databas
         }
         finally
         {
-            await db.ProductTypes.IgnoreQueryFilters().Where(t => t.Name == SeededType)
+            await db
+                .ProductTypes.IgnoreQueryFilters()
+                .Where(t => t.Name == SeededType)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.DeletedAt, (DateTimeOffset?)null));
         }
     }

@@ -88,6 +88,8 @@ public class NotificationSettingsService(
             await fridges.GetMemberAsync(fridgeId, userId, ct)
             ?? throw new NotFoundException(FridgeNotFoundMessage);
         if (write && !member.IsOwner)
-            throw new ForbiddenException("Only the fridge owner can change its notification settings.");
+            throw new ForbiddenException(
+                "Only the fridge owner can change its notification settings."
+            );
     }
 }

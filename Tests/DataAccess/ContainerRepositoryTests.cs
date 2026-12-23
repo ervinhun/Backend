@@ -43,7 +43,11 @@ public class ContainerRepositoryTests(PostgresFixture database) : DatabaseTest(d
         return fridge;
     }
 
-    private async Task AddItemAsync(Guid containerId, Guid userId, ItemStatus status = ItemStatus.Active)
+    private async Task AddItemAsync(
+        Guid containerId,
+        Guid userId,
+        ItemStatus status = ItemStatus.Active
+    )
     {
         await using var db = Database.CreateDbContext();
         db.Items.Add(

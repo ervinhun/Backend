@@ -23,18 +23,24 @@ public class JwtTokenServiceTests
     public async Task CreateAccessToken_ProducesTokenThatValidatesWithSameKey()
     {
         var time = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        var service = new JwtTokenService(Microsoft.Extensions.Options.Options.Create(TestJwt.Options), time);
+        var service = new JwtTokenService(
+            Microsoft.Extensions.Options.Options.Create(TestJwt.Options),
+            time
+        );
 
         var (token, expiresAt) = service.CreateAccessToken(User, SessionId);
 
         Assert.Equal(time.GetUtcNow().AddMinutes(TestJwt.Options.AccessTokenMinutes), expiresAt);
 
-        var result = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
-        {
-            ValidIssuer = TestJwt.Options.Issuer,
-            ValidAudience = TestJwt.Options.Audience,
-            IssuerSigningKey = JwtTokenService.CreateSigningKey(TestJwt.Options.Secret),
-        });
+        var result = await new JsonWebTokenHandler().ValidateTokenAsync(
+            token,
+            new TokenValidationParameters
+            {
+                ValidIssuer = TestJwt.Options.Issuer,
+                ValidAudience = TestJwt.Options.Audience,
+                IssuerSigningKey = JwtTokenService.CreateSigningKey(TestJwt.Options.Secret),
+            }
+        );
 
         Assert.True(result.IsValid, result.Exception?.Message);
         Assert.Equal(User.Id.ToString(), result.Claims[JwtRegisteredClaimNames.Sub]);
@@ -48,15 +54,23 @@ public class JwtTokenServiceTests
     [Fact]
     public async Task CreateAccessToken_IsRejectedWithDifferentKey()
     {
-        var service = new JwtTokenService(Microsoft.Extensions.Options.Options.Create(TestJwt.Options), TimeProvider.System);
+        var service = new JwtTokenService(
+            Microsoft.Extensions.Options.Options.Create(TestJwt.Options),
+            TimeProvider.System
+        );
         var (token, _) = service.CreateAccessToken(User, SessionId);
 
-        var result = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
-        {
-            ValidIssuer = TestJwt.Options.Issuer,
-            ValidAudience = TestJwt.Options.Audience,
-            IssuerSigningKey = JwtTokenService.CreateSigningKey("a-completely-different-secret-of-32+-bytes"),
-        });
+        var result = await new JsonWebTokenHandler().ValidateTokenAsync(
+            token,
+            new TokenValidationParameters
+            {
+                ValidIssuer = TestJwt.Options.Issuer,
+                ValidAudience = TestJwt.Options.Audience,
+                IssuerSigningKey = JwtTokenService.CreateSigningKey(
+                    "a-completely-different-secret-of-32+-bytes"
+                ),
+            }
+        );
 
         Assert.False(result.IsValid);
     }
@@ -65,7 +79,10 @@ public class JwtTokenServiceTests
     public void CreateRefreshToken_IsRandom_AndHashMatches()
     {
         var time = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        var service = new JwtTokenService(Microsoft.Extensions.Options.Options.Create(TestJwt.Options), time);
+        var service = new JwtTokenService(
+            Microsoft.Extensions.Options.Options.Create(TestJwt.Options),
+            time
+        );
 
         var a = service.CreateRefreshToken();
         var b = service.CreateRefreshToken();

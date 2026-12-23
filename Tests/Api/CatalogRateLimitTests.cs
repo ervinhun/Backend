@@ -49,11 +49,18 @@ public class CatalogRateLimitTests : DatabaseTest
         return (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
     }
 
-    private Task<HttpResponseMessage> GetAsync(string url, AuthResponse? caller = null, string? deviceId = null)
+    private Task<HttpResponseMessage> GetAsync(
+        string url,
+        AuthResponse? caller = null,
+        string? deviceId = null
+    )
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);
         if (caller is not null)
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", caller.AccessToken);
+            request.Headers.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                caller.AccessToken
+            );
         if (deviceId is not null)
             request.Headers.Add("X-Device-Id", deviceId);
         return _client.SendAsync(request);
@@ -78,7 +85,10 @@ public class CatalogRateLimitTests : DatabaseTest
         await GetAsync("/api/product-types");
         await GetAsync("/api/product-categories");
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await GetAsync("/api/product-types")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            (await GetAsync("/api/product-types")).StatusCode
+        );
     }
 
     [Fact]
@@ -103,7 +113,10 @@ public class CatalogRateLimitTests : DatabaseTest
             await GetAsync("/api/product-types", deviceId: phone);
 
         var phoneBlocked = await GetAsync("/api/product-types", deviceId: phone);
-        var tabletAllowed = await GetAsync("/api/product-types", deviceId: Guid.NewGuid().ToString());
+        var tabletAllowed = await GetAsync(
+            "/api/product-types",
+            deviceId: Guid.NewGuid().ToString()
+        );
 
         Assert.Equal(HttpStatusCode.TooManyRequests, phoneBlocked.StatusCode);
         Assert.Equal(HttpStatusCode.OK, tabletAllowed.StatusCode);
@@ -116,7 +129,9 @@ public class CatalogRateLimitTests : DatabaseTest
         for (var i = 0; i < IpLimit; i++)
             Assert.Equal(
                 HttpStatusCode.OK,
-                (await GetAsync("/api/product-types", deviceId: Guid.NewGuid().ToString())).StatusCode
+                (
+                    await GetAsync("/api/product-types", deviceId: Guid.NewGuid().ToString())
+                ).StatusCode
             );
 
         var blocked = await GetAsync("/api/product-types", deviceId: Guid.NewGuid().ToString());

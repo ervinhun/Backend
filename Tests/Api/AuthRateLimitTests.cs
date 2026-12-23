@@ -14,11 +14,14 @@ public class AuthRateLimitTests(PostgresFixture database) : DatabaseTest(databas
     // A new factory per call gives each test its own rate limit budget.
     private HttpClient CreateClient()
     {
-        var factory = new ApiFactory(Database.ConnectionString, new Dictionary<string, string?>
-        {
-            ["RateLimiting:Auth:PermitLimit"] = Limit.ToString(),
-            ["RateLimiting:Auth:WindowSeconds"] = "60",
-        });
+        var factory = new ApiFactory(
+            Database.ConnectionString,
+            new Dictionary<string, string?>
+            {
+                ["RateLimiting:Auth:PermitLimit"] = Limit.ToString(),
+                ["RateLimiting:Auth:WindowSeconds"] = "60",
+            }
+        );
         _factories.Add(factory);
         return factory.CreateClient();
     }
@@ -29,14 +32,18 @@ public class AuthRateLimitTests(PostgresFixture database) : DatabaseTest(databas
             await factory.DisposeAsync();
     }
 
-    private static object WrongLogin => new { email = "anna@example.com", password = "wrong-password" };
+    private static object WrongLogin =>
+        new { email = "anna@example.com", password = "wrong-password" };
 
     [Fact]
     public async Task Login_OverTheLimit_Returns429WithRetryAfter()
     {
         var client = CreateClient();
         for (var i = 0; i < Limit; i++)
-            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/auth/login", WrongLogin)).StatusCode);
+            Assert.Equal(
+                HttpStatusCode.Unauthorized,
+                (await client.PostAsJsonAsync("/api/auth/login", WrongLogin)).StatusCode
+            );
 
         var blocked = await client.PostAsJsonAsync("/api/auth/login", WrongLogin);
 
@@ -53,8 +60,15 @@ public class AuthRateLimitTests(PostgresFixture database) : DatabaseTest(databas
         for (var i = 0; i < Limit; i++)
             await client.PostAsJsonAsync("/api/auth/login", WrongLogin);
 
-        var register = await client.PostAsJsonAsync("/api/auth/register",
-            new { email = $"{Guid.NewGuid():N}@example.com", password = "correct-horse", displayName = "Anna" });
+        var register = await client.PostAsJsonAsync(
+            "/api/auth/register",
+            new
+            {
+                email = $"{Guid.NewGuid():N}@example.com",
+                password = "correct-horse",
+                displayName = "Anna",
+            }
+        );
 
         Assert.Equal(HttpStatusCode.TooManyRequests, register.StatusCode);
     }
@@ -67,8 +81,15 @@ public class AuthRateLimitTests(PostgresFixture database) : DatabaseTest(databas
             await client.PostAsJsonAsync("/api/auth/login", WrongLogin);
 
         // Still answers normally (401: no token), not 429.
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/auth/me")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized,
-            (await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = "x" })).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await client.GetAsync("/api/auth/me")).StatusCode
+        );
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (
+                await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = "x" })
+            ).StatusCode
+        );
     }
 }

@@ -380,8 +380,12 @@ public class ItemsEndpointsTests : DatabaseTest
             changedAt,
         };
 
-    private Task<HttpResponseMessage> SyncAsync(Setup s, AuthResponse caller, Guid id, object body) =>
-        SendAsync(caller, HttpMethod.Put, Url(s, id, "/sync"), body);
+    private Task<HttpResponseMessage> SyncAsync(
+        Setup s,
+        AuthResponse caller,
+        Guid id,
+        object body
+    ) => SendAsync(caller, HttpMethod.Put, Url(s, id, "/sync"), body);
 
     private async Task<ItemResponse> SyncedAsync(Setup s, Guid id, object body)
     {
@@ -391,7 +395,11 @@ public class ItemsEndpointsTests : DatabaseTest
     }
 
     private async Task<List<ItemResponse>> ListAsync(Setup s) =>
-        (await (await SendAsync(s.Owner, HttpMethod.Get, Url(s))).Content.ReadFromJsonAsync<List<ItemResponse>>())!;
+        (
+            await (await SendAsync(s.Owner, HttpMethod.Get, Url(s))).Content.ReadFromJsonAsync<
+                List<ItemResponse>
+            >()
+        )!;
 
     [Fact]
     public async Task Sync_AddsTheItemUnderItsOwnId_OnlyOnce()
@@ -404,7 +412,10 @@ public class ItemsEndpointsTests : DatabaseTest
         await SyncedAsync(s, id, Synced(changedAt));
 
         var item = Assert.Single(await ListAsync(s));
-        Assert.Equal((id, s.Container.Id, "Milk", "1 l"), (item.Id, item.ContainerId, item.Name, item.Amount));
+        Assert.Equal(
+            (id, s.Container.Id, "Milk", "1 l"),
+            (item.Id, item.ContainerId, item.Name, item.Amount)
+        );
         // Added when the user added it, not when it got here.
         Assert.Equal(DateOnly.FromDateTime(changedAt.UtcDateTime), item.AddedAt);
     }
@@ -416,14 +427,18 @@ public class ItemsEndpointsTests : DatabaseTest
         var id = Guid.NewGuid();
         ProductType type;
         using (var scope = _factory.Services.CreateScope())
-            type = scope.ServiceProvider.GetRequiredService<AppDbContext>().ProductTypes
-                .First(t => t.CategoryId != null);
+            type = scope
+                .ServiceProvider.GetRequiredService<AppDbContext>()
+                .ProductTypes.First(t => t.CategoryId != null);
         var now = DateTimeOffset.UtcNow;
         await SyncedAsync(s, id, Synced(now.AddHours(-1), productTypeId: type.Id));
 
         // A type that isn't known any more, or is left out, doesn't lose the old one.
         var opened = await SyncedAsync(
-            s, id, Synced(now, productTypeId: Guid.NewGuid(), openedOn: "2030-06-16"));
+            s,
+            id,
+            Synced(now, productTypeId: Guid.NewGuid(), openedOn: "2030-06-16")
+        );
 
         Assert.Equal((type.Id, type.CategoryId), (opened.ProductTypeId!.Value, opened.CategoryId));
         Assert.Equal(new DateOnly(2030, 6, 16), opened.OpenedOn);
@@ -464,10 +479,19 @@ public class ItemsEndpointsTests : DatabaseTest
             s.Owner,
             HttpMethod.Put,
             Url(s, item.Id),
-            new { containerId = s.Container.Id, name = "Oat milk", expiryDate = "2030-08-01" }
+            new
+            {
+                containerId = s.Container.Id,
+                name = "Oat milk",
+                expiryDate = "2030-08-01",
+            }
         );
 
-        var answer = await SyncedAsync(s, item.Id, Synced(DateTimeOffset.UtcNow.AddMinutes(-5), "Old"));
+        var answer = await SyncedAsync(
+            s,
+            item.Id,
+            Synced(DateTimeOffset.UtcNow.AddMinutes(-5), "Old")
+        );
 
         Assert.Equal("Oat milk", answer.Name);
     }
@@ -483,9 +507,19 @@ public class ItemsEndpointsTests : DatabaseTest
         if (how == "deleted")
             await SendAsync(s.Owner, HttpMethod.Delete, Url(s, item.Id));
         else
-            await SendAsync(s.Owner, HttpMethod.Put, Url(s, item.Id, "/status"), new { status = how });
+            await SendAsync(
+                s.Owner,
+                HttpMethod.Put,
+                Url(s, item.Id, "/status"),
+                new { status = how }
+            );
 
-        var response = await SyncAsync(s, s.Owner, item.Id, Synced(DateTimeOffset.UtcNow.AddMinutes(1)));
+        var response = await SyncAsync(
+            s,
+            s.Owner,
+            item.Id,
+            Synced(DateTimeOffset.UtcNow.AddMinutes(1))
+        );
 
         await AssertProblemAsync(response, StatusCodes.Status410Gone);
         Assert.Empty(await ListAsync(s));
@@ -509,14 +543,16 @@ public class ItemsEndpointsTests : DatabaseTest
     {
         var s = await CreateFridgeAsync();
         var now = DateTimeOffset.UtcNow;
-        var door = (await (
-            await SendAsync(
-                s.Owner,
-                HttpMethod.Post,
-                $"/api/fridges/{s.Fridge.Id}/containers",
-                new { name = "Door", type = "fridge" }
-            )
-        ).Content.ReadFromJsonAsync<ContainerResponse>())!;
+        var door = (
+            await (
+                await SendAsync(
+                    s.Owner,
+                    HttpMethod.Post,
+                    $"/api/fridges/{s.Fridge.Id}/containers",
+                    new { name = "Door", type = "fridge" }
+                )
+            ).Content.ReadFromJsonAsync<ContainerResponse>()
+        )!;
         var inDoor = await CreateItemAsync(s with { Container = door }, s.Owner);
 
         var peas = await SyncedAsync(s, Guid.NewGuid(), Synced(now, "Peas", "freezer"));
@@ -536,7 +572,8 @@ public class ItemsEndpointsTests : DatabaseTest
         var body = Synced(DateTimeOffset.UtcNow, "Rice", "pantry");
 
         var responses = await Task.WhenAll(
-            Enumerable.Range(0, 5).Select(_ => SyncAsync(s, s.Owner, id, body)));
+            Enumerable.Range(0, 5).Select(_ => SyncAsync(s, s.Owner, id, body))
+        );
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
         Assert.Single(await ListAsync(s));
@@ -556,12 +593,22 @@ public class ItemsEndpointsTests : DatabaseTest
         var body = Synced(DateTimeOffset.UtcNow);
 
         await AssertProblemAsync(
-            await SyncAsync(s, ben, Guid.NewGuid(), body), StatusCodes.Status403Forbidden);
+            await SyncAsync(s, ben, Guid.NewGuid(), body),
+            StatusCodes.Status403Forbidden
+        );
         await AssertProblemAsync(
-            await SyncAsync(s, cleo, Guid.NewGuid(), body), StatusCodes.Status404NotFound);
+            await SyncAsync(s, cleo, Guid.NewGuid(), body),
+            StatusCodes.Status404NotFound
+        );
         await AssertProblemAsync(
-            await SyncAsync(s, s.Owner, Guid.NewGuid(), Synced(DateTimeOffset.UtcNow, storage: "shed")),
-            StatusCodes.Status400BadRequest);
+            await SyncAsync(
+                s,
+                s.Owner,
+                Guid.NewGuid(),
+                Synced(DateTimeOffset.UtcNow, storage: "shed")
+            ),
+            StatusCodes.Status400BadRequest
+        );
         Assert.Empty(await ListAsync(s));
     }
 }

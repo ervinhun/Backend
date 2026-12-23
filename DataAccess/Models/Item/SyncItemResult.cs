@@ -13,4 +13,8 @@ public enum SyncItemStatus
     ContainersFull,
 }
 
-public record SyncItemResult(SyncItemStatus Status, Entities.Item? Item = null, int MaxContainers = 0);
+public record SyncItemResult(
+    SyncItemStatus Status,
+    Entities.Item? Item = null,
+    int MaxContainers = 0
+);

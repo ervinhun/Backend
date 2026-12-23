@@ -64,7 +64,9 @@ public class NotificationDispatchesEndpointsTests : DatabaseTest
             Content = JsonContent.Create(new { name = "Home" }),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", owner.AccessToken);
-        var fridge = (await (await _client.SendAsync(request)).Content.ReadFromJsonAsync<FridgeResponse>())!;
+        var fridge = (
+            await (await _client.SendAsync(request)).Content.ReadFromJsonAsync<FridgeResponse>()
+        )!;
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
