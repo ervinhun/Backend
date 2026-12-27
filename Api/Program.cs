@@ -23,6 +23,15 @@ Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Sentry stays off while Sentry:Dsn (env SENTRY__DSN) is empty. The 500s caught by
+// AppExceptionHandler reach Sentry through its LogError call.
+builder.WebHost.UseSentry(o =>
+{
+    o.Dsn = builder.Configuration["Sentry:Dsn"] ?? "";
+    o.Environment = builder.Environment.EnvironmentName;
+    o.SendDefaultPii = false;
+});
+
 builder.UsePlaceholderConfigForOpenApiBuild();
 builder.EnsureLocalDatabase();
 
