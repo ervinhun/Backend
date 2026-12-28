@@ -101,7 +101,7 @@ public class ProductCatalogRepositoryTests(PostgresFixture database) : DatabaseT
 
         var types = await Repository.GetTypesAsync(dairy.Id);
 
-        Assert.Equal(45, types.Count);
+        Assert.Equal(47, types.Count);
         Assert.Contains("Yogurt", types.Select(t => t.Name));
         Assert.All(types, t => Assert.Equal(dairy.Id, t.CategoryId));
     }
@@ -115,7 +115,7 @@ public class ProductCatalogRepositoryTests(PostgresFixture database) : DatabaseT
             await using var db = Database.CreateDbContext();
             var dairy = await db.ProductCategories.SingleAsync(c => c.Name == "Dairy & Eggs");
 
-            Assert.Equal(44, dairy.ProductTypes.Count);
+            Assert.Equal(46, dairy.ProductTypes.Count);
             Assert.DoesNotContain("Yogurt", dairy.ProductTypes.Select(t => t.Name));
         }
         finally
