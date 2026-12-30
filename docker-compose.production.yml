@@ -11,7 +11,7 @@
 
 services:
   flyway:
-    image: redgate/flyway:11.12.0
+    image: redgate/flyway:13.15.0
     container_name: fridgefriend-flyway-production
     command:
       - -url=${DB_URL}

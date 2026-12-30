@@ -39,7 +39,7 @@ services:
   # For production, use docker-compose.production.yml instead (different
   # target: a managed Postgres reached over the network, not this container).
   flyway:
-    image: redgate/flyway:11.12.0
+    image: redgate/flyway:13.15.0
     container_name: fridgefriend-flyway
     command:
       - -url=jdbc:postgresql://db:5432/${POSTGRES_DB}
