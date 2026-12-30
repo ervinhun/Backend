@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 WORKDIR /src
 COPY ["./", "."]
 # Match the build host (arm64 on Apple Silicon, x64 elsewhere); a hardcoded x64 binary fails to start in an arm64 image.
