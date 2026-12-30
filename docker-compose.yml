@@ -19,7 +19,7 @@ services:
         condition: service_completed_successfully
 
   db:
-    image: postgres:17
+    image: postgres:19
     container_name: fridgefriend-db
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
