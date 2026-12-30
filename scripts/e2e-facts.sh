@@ -36,7 +36,7 @@ echo "- it is up"
 
 echo "- data is locked without a token"
 expect "fridges need a token" 401 GET /api/fridges
-expect "product categories need a token" 401 GET /api/product-categories
+expect "product categories are public reference data (guests)" 200 GET /api/product-categories
 expect "a made-up token is refused" 401 GET /api/auth/Me -H "Authorization: Bearer not-a-real-token"
 
 echo "- nothing for developers is exposed"
