@@ -13,7 +13,7 @@ primary_region = "iad" # near Neon's us-east-2 (create the databases there), lik
   BarcodeDatabases__Directory = "/data/barcode-dbs"
 
 # The per-country barcode SQLite files live on a volume so they survive deploys (see README, "Barcode databases").
-[mounts]
+[[mounts]]
   source = "barcode_dbs"
   destination = "/data/barcode-dbs"
 
