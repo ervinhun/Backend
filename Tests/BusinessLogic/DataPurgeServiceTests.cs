@@ -208,4 +208,35 @@ public class DataPurgeServiceTests(PostgresFixture database) : DatabaseTest(data
 
         Assert.Equal((1, 1, 1, 1, 1, 1), await CountAsync());
     }
+
+    [Fact]
+    public async Task Purge_RemovesRowsOfOtherTablesThatPointAtDueData()
+    {
+        var user = await AddUserAsync();
+        var (due, _, _) = await AddFridgeAsync(user);
+        var (live, _, liveItem) = await AddFridgeAsync(user);
+        await DeleteFridgeAsync(due, Old);
+        await using (var db = Database.CreateDbContext())
+        {
+            var device = Guid.NewGuid();
+            await db.Database.ExecuteSqlAsync($"INSERT INTO esp32_devices (id, fridge_id) VALUES ({device}, {due.Id})");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO expiry_overrides (fridge_id, expiry_days, created_by_user_id) VALUES ({due.Id}, 5, {user.Id})");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO pending_scans (fridge_id, esp32_device_id, barcode) VALUES ({due.Id}, {device}, '1')");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO activity_log_entries (fridge_id, user_id, action) VALUES ({due.Id}, {user.Id}, 'added')");
+            // A live fridge's rows that point at an item that is due to go.
+            await db.Database.ExecuteSqlAsync($"INSERT INTO pending_scans (fridge_id, barcode, confirmed_item_id) VALUES ({live.Id}, '2', {liveItem.Id})");
+            await db.Database.ExecuteSqlAsync($"INSERT INTO activity_log_entries (fridge_id, user_id, item_id, action) VALUES ({live.Id}, {user.Id}, {liveItem.Id}, 'added')");
+            await db.Items.Where(i => i.Id == liveItem.Id).ExecuteUpdateAsync(s => s.SetProperty(i => i.DeletedAt, Old));
+        }
+
+        await Service.PurgeAsync();
+
+        await using var check = Database.CreateDbContext();
+        Assert.Equal(0, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM esp32_devices").SingleAsync());
+        Assert.Equal(0, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM expiry_overrides").SingleAsync());
+        Assert.Equal(0, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM activity_log_entries").SingleAsync());
+        // The live fridge's scan stays, but no longer points at the removed item.
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM pending_scans WHERE confirmed_item_id IS NULL").SingleAsync());
+        Assert.Equal(1, await check.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM pending_scans").SingleAsync());
+    }
 }

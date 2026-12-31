@@ -2,14 +2,17 @@ using BusinessLogic.Interfaces;
 
 namespace Api.Workers;
 
-/// <summary>Removes data users deleted more than the retention period ago. Runs shortly after startup, then daily.</summary>
+/// <summary>
+/// Removes data users deleted more than the retention period ago. Runs shortly after every start, then daily
+/// while the instance stays up. Machines that stop when idle (fly.toml) therefore purge on each start.
+/// </summary>
 public class DataPurgeWorker(IServiceScopeFactory scopes, ILogger<DataPurgeWorker> logger)
     : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(24);
 
-    // Lets the migrations and seeding at startup finish first, and keeps short-lived hosts (the API tests) from purging.
-    private static readonly TimeSpan StartupDelay = TimeSpan.FromMinutes(2);
+    // Lets the migrations and seeding at startup finish first. Short, as an idle machine may stop soon after it starts.
+    private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(30);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

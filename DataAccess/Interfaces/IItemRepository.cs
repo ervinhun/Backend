@@ -36,12 +36,14 @@ public interface IItemRepository
 
     /// <summary>
     /// Adds the item, or changes it unless it was changed later than <see cref="SyncedItem.ChangedAt"/>. Sending the
-    /// same one again changes nothing.
+    /// same one again changes nothing. An item the database doesn't know, last changed before
+    /// <paramref name="createdNotBefore"/>, is not added: it may have been deleted and purged since.
     /// </summary>
     Task<SyncItemResult> SyncAsync(
         Guid fridgeId,
         Guid userId,
         SyncedItem synced,
+        DateTimeOffset createdNotBefore,
         CancellationToken ct = default
     );
 

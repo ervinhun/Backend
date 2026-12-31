@@ -56,6 +56,7 @@ public class ItemRepository(AppDbContext db) : IItemRepository
         Guid fridgeId,
         Guid userId,
         SyncedItem synced,
+        DateTimeOffset createdNotBefore,
         CancellationToken ct = default
     )
     {
@@ -87,6 +88,12 @@ public class ItemRepository(AppDbContext db) : IItemRepository
                 return new SyncItemResult(SyncItemStatus.Gone);
             if (item.ChangedAt > synced.ChangedAt)
                 return new SyncItemResult(SyncItemStatus.Saved, item);
+        }
+        // Deleted items are purged after the retention period, so an unknown id may be one of those. A change
+        // made before that cutoff can't be told apart from a stale copy of it, and must not bring it back.
+        else if (synced.ChangedAt < createdNotBefore)
+        {
+            return new SyncItemResult(SyncItemStatus.Gone);
         }
 
         var container =

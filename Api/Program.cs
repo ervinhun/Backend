@@ -86,7 +86,9 @@ builder
     .ValidateOnStart();
 builder.Services.AddScoped<IDataPurgeRepository, DataPurgeRepository>();
 builder.Services.AddScoped<IDataPurgeService, DataPurgeService>();
-builder.Services.AddHostedService<DataPurgeWorker>();
+// Not in the API tests (they reset the database underneath it) or while the OpenAPI document is generated at build.
+if (!builder.Environment.IsEnvironment("Testing") && !OpenApiExtensions.IsGeneratingDocument)
+    builder.Services.AddHostedService<DataPurgeWorker>();
 builder.Services.AddScoped<IBarcodeDatabaseRepository, BarcodeDatabaseRepository>();
 builder.Services.AddScoped<IBarcodeDatabaseService, BarcodeDatabaseService>();
 
