@@ -3,6 +3,7 @@ using Api.Authentication;
 using Api.Extensions;
 using Api.Middleware;
 using Api.RateLimiting;
+using Api.Workers;
 using BusinessLogic.Interfaces;
 using BusinessLogic.Options;
 using BusinessLogic.Services;
@@ -78,6 +79,14 @@ builder
     .Bind(builder.Configuration.GetSection(BarcodeDatabaseOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+builder
+    .Services.AddOptions<RetentionOptions>()
+    .Bind(builder.Configuration.GetSection(RetentionOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddScoped<IDataPurgeRepository, DataPurgeRepository>();
+builder.Services.AddScoped<IDataPurgeService, DataPurgeService>();
+builder.Services.AddHostedService<DataPurgeWorker>();
 builder.Services.AddScoped<IBarcodeDatabaseRepository, BarcodeDatabaseRepository>();
 builder.Services.AddScoped<IBarcodeDatabaseService, BarcodeDatabaseService>();
 
