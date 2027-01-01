@@ -1,6 +1,7 @@
--- V8__split_pantry_category.sql
+-- V9__split_pantry_category.sql
 -- "Pantry" is a place to keep food (a container type, like fridge and freezer), not a kind of food. Its 99
--- FoodKeeper types move into real categories, four of them new, and the empty Pantry category is deleted.
+-- FoodKeeper types, and the three sweets the seed gained with V8, move into real categories, four of them
+-- new, and the empty Pantry category is deleted.
 -- DataAccess/Seed/foodkeeper.json has the same change, so DbInitializer doesn't add the old Pantry types
 -- back, and a new database ends up the same. Ids stay, so items and barcodes keep their types.
 
@@ -146,6 +147,8 @@ UPDATE product_types SET category_id = (SELECT id FROM product_categories WHERE 
 WHERE category_id = (SELECT id FROM product_categories WHERE name = 'Pantry')
   AND name IN (
     'Cereal or granola bars',
+    'Chocolate (bars, candy)',
+    'Chocolate spread',
     'Crackers',
     'Graham cracker/animal cracker',
     'Gummy (fruit) snacks',
@@ -156,6 +159,7 @@ WHERE category_id = (SELECT id FROM product_categories WHERE name = 'Pantry')
     'Pork rinds',
     'Potato chips',
     'Pretzels',
+    'Sweets (hard candy, toffee)',
     'Toaster pastries'
   );
 

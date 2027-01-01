@@ -72,6 +72,7 @@
       },
       {
         "name": "Cookie dough",
+        "fridgeDays": 14,
         "freezerDays": 60
       },
       {
@@ -87,6 +88,11 @@
       {
         "name": "Cream pies (banana cream, coconut cream, butterscotch)",
         "fridgeDays": 4
+      },
+      {
+        "name": "Croissants",
+        "pantryDays": 2,
+        "freezerDays": 90
       },
       {
         "name": "Dairy filled eclairs",
@@ -136,6 +142,7 @@
       },
       {
         "name": "Pie crust (refrigerated)",
+        "fridgeDays": 14,
         "freezerDays": 60
       },
       {
@@ -155,6 +162,7 @@
       },
       {
         "name": "Puff pastry",
+        "fridgeDays": 3,
         "freezerDays": 360
       },
       {
@@ -164,7 +172,13 @@
       },
       {
         "name": "Ready-to-bake pie crust",
+        "fridgeDays": 14,
         "freezerDays": 60
+      },
+      {
+        "name": "Rye bread",
+        "pantryDays": 7,
+        "freezerDays": 90
       }
     ]
   },
@@ -644,6 +658,10 @@
         "fridgeDays": 14
       },
       {
+        "name": "Crème fraîche",
+        "fridgeDays": 14
+      },
+      {
         "name": "Dips (sour cream based)",
         "fridgeDays": 14
       },
@@ -675,6 +693,11 @@
         "freezerDays": 360
       },
       {
+        "name": "Feta",
+        "fridgeDays": 30,
+        "freezerDays": 90
+      },
+      {
         "name": "Ghee",
         "pantryDays": 240,
         "fridgeDays": 730
@@ -694,6 +717,7 @@
       },
       {
         "name": "Milk (plain or flavored)",
+        "fridgeDays": 7,
         "freezerDays": 90
       },
       {
@@ -706,10 +730,18 @@
         "fridgeDays": 90
       },
       {
+        "name": "Mozzarella (fresh)",
+        "fridgeDays": 14
+      },
+      {
         "name": "Nacho cheese (store bought)",
         "pantryDays": 730,
         "fridgeDays": 14,
         "freezerDays": 90
+      },
+      {
+        "name": "Oat milk",
+        "fridgeDays": 10
       },
       {
         "name": "Pimento cheese (packaged)",
@@ -733,6 +765,14 @@
       },
       {
         "name": "Ricotta",
+        "fridgeDays": 14
+      },
+      {
+        "name": "Skyr",
+        "fridgeDays": 14
+      },
+      {
+        "name": "Sour cream",
         "fridgeDays": 14
       },
       {
@@ -951,6 +991,11 @@
         "name": "Apple juice (fresh squeezed)",
         "fridgeDays": 6,
         "freezerDays": 360
+      },
+      {
+        "name": "Beer",
+        "pantryDays": 180,
+        "fridgeDays": 180
       },
       {
         "name": "Carrot juice (fresh squeezed)",
@@ -1220,6 +1265,7 @@
       },
       {
         "name": "Surimi seafood",
+        "fridgeDays": 14,
         "freezerDays": 270
       }
     ]
@@ -2402,6 +2448,7 @@
       },
       {
         "name": "Chicken nuggets, patties",
+        "fridgeDays": 2,
         "freezerDays": 90
       },
       {
@@ -2777,6 +2824,14 @@
         "pantryDays": 360
       },
       {
+        "name": "Chocolate (bars, candy)",
+        "pantryDays": 365
+      },
+      {
+        "name": "Chocolate spread",
+        "pantryDays": 365
+      },
+      {
         "name": "Crackers",
         "pantryDays": 240,
         "fridgeDays": 120,
@@ -2817,6 +2872,10 @@
       {
         "name": "Pretzels",
         "pantryDays": 270
+      },
+      {
+        "name": "Sweets (hard candy, toffee)",
+        "pantryDays": 365
       },
       {
         "name": "Toaster pastries",
@@ -3144,6 +3203,8 @@
       },
       {
         "name": "Tomatoes",
+        "pantryDays": 7,
+        "fridgeDays": 3,
         "freezerDays": 60
       },
       {

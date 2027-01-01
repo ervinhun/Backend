@@ -86,7 +86,7 @@ public class PostgresFixture : IAsyncLifetime
         return int.Parse(name[1..name.IndexOf("__", StringComparison.Ordinal)]);
     }
 
-    private static string FindMigrationsDirectory()
+    internal static string FindMigrationsDirectory()
     {
         for (
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
