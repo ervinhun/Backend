@@ -2690,6 +2690,12 @@
               "string"
             ]
           },
+          "subcategory": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "status": {
             "type": "string"
           },
@@ -3171,6 +3177,14 @@
             "format": "uuid"
           },
           "amount": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subcategory": {
             "maxLength": 50,
             "minLength": 0,
             "type": [
