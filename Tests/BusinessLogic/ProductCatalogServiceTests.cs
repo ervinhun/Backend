@@ -29,8 +29,8 @@ public class ProductCatalogServiceTests(PostgresFixture database) : DatabaseTest
 
         var types = await Service.GetTypesAsync(dairy.Id);
 
-        Assert.Equal(16, categories.Count);
-        Assert.Equal(45, types.Count);
+        Assert.Equal(FoodKeeperSeed.Categories.Count, categories.Count);
+        Assert.Equal(FoodKeeperSeed.TypeCount("Dairy & Eggs"), types.Count);
         Assert.Contains("Eggs (in shell)", types.Select(t => t.Name));
         var butter = types.Single(t => t.Name == "Butter");
         Assert.Equal(60, butter.DefaultExpiryDays);
