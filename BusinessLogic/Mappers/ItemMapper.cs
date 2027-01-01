@@ -23,6 +23,7 @@ public static class ItemMapper
             BestBefore = item.BestBefore,
             OpenedOn = item.OpenedOn,
             Comment = item.Comment,
+            Subcategory = item.Subcategory,
             Status = item.Status.ToString().ToLowerInvariant(),
             CreatedAt = item.CreatedAt,
         };

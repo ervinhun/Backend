@@ -130,6 +130,7 @@ public class ItemRepository(AppDbContext db) : IItemRepository
         item.Amount = synced.Amount;
         // The app's amount says what it counts, so a unit from elsewhere would be shown twice.
         item.Unit = null;
+        item.Subcategory = synced.Subcategory;
         item.ExpiryDate = synced.ExpiryDate;
         item.BestBefore = synced.BestBefore;
         item.OpenedOn = synced.OpenedOn;

@@ -20,6 +20,7 @@ public class ItemResponse
 
     public DateOnly? OpenedOn { get; set; }
     public string? Comment { get; set; }
+    public string? Subcategory { get; set; }
 
     /// <summary>active, consumed, expired or removed.</summary>
     public string Status { get; set; } = string.Empty;

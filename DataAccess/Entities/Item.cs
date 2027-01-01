@@ -24,6 +24,9 @@ public class Item
 
     public DateOnly? OpenedOn { get; set; }
     public string? Comment { get; set; }
+
+    /// <summary>What the user calls it within its type, such as "Gouda"; db/migrations/V10__item_subcategory.sql.</summary>
+    public string? Subcategory { get; set; }
     public ItemStatus Status { get; set; } = ItemStatus.Active;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

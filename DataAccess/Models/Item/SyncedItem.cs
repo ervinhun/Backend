@@ -10,6 +10,7 @@ public record SyncedItem(
     Guid? ProductTypeId,
     Guid? CategoryId,
     string? Amount,
+    string? Subcategory,
     DateOnly ExpiryDate,
     DateOnly? BestBefore,
     DateOnly? OpenedOn,

@@ -174,6 +174,7 @@ public class ItemService(
                 type?.Id,
                 type?.CategoryId,
                 Clean(request.Amount),
+                Clean(request.Subcategory),
                 request.ExpiryDate!.Value,
                 request.BestBefore,
                 request.OpenedOn,
