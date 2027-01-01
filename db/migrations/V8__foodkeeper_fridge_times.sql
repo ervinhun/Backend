@@ -3,6 +3,7 @@
 -- offered them for the fridge (milk among them). New databases get the times from
 -- the corrected DataAccess/Seed/foodkeeper.json; this fills them in on existing ones,
 -- only where the type still has no fridge time, so an edited type is left as it is.
+-- Deleted types stay as they are, as DbInitializer leaves them.
 
 UPDATE product_types AS t
 SET fridge_expiry_days  = v.fridge_days,
@@ -22,4 +23,5 @@ FROM (VALUES
 JOIN product_categories AS c ON c.name = v.category
 WHERE t.category_id = c.id
   AND t.name = v.name
-  AND t.fridge_expiry_days IS NULL;
+  AND t.fridge_expiry_days IS NULL
+  AND t.deleted_at IS NULL;
