@@ -10,6 +10,12 @@ primary_region = "iad" # near Neon's us-east-2 (create the databases there), lik
 
 [env]
   ASPNETCORE_ENVIRONMENT = "Production"
+  BarcodeDatabases__Directory = "/data/barcode-dbs"
+
+# The per-country barcode SQLite files live on a volume so they survive deploys (see README, "Barcode databases").
+[[mounts]]
+  source = "barcode_dbs"
+  destination = "/data/barcode-dbs"
 
 [http_service]
   internal_port = 8080

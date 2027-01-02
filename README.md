@@ -85,7 +85,19 @@ dotnet run --project Tools/BarcodeDbBuilder -c Release -- --out barcode-dbs \
 
 One pass over the dump writes `products(code, name, quantity, product_type)` per country in `BarcodeCountries` (Europe), skipping products without a name or an 8 to 14 digit barcode, and countries that end up with no products (check the printed counts: a country with none usually means the Open Food Facts tag differs from `BarcodeCountries`). `product_type` is a product type **name** (FoodKeeper), not an id, because ids differ between databases; the app looks it up in `/api/product-types`. The mapping is `Tools/BarcodeDbBuilder/category-map.json` (Open Food Facts category tag to type name, only where it is clearly right; a test checks every name exists). Each file is written as `XX.db.tmp` and renamed when finished, so a rebuild never serves a half built file. The data is ODbL: keep the attribution the app shows, and share derived databases under the same licence.
 
-**Deployment:** `docker-compose.yml` mounts `./barcode-dbs`. `fly.toml` does not: before releasing, create a Fly volume, mount it at `/data/barcode-dbs`, set `BarcodeDatabases__Directory` to that path, copy the built files onto it and run the builder (or `--out` register-only) against the production database. Until then the list is empty there.
+**Deployment:**
+- **Local:** `docker-compose.yml` mounts `./barcode-dbs`.
+- **Production (Fly):** `fly.toml` mounts the volume `barcode_dbs` (1 GB, `iad`) at `/data/barcode-dbs` and sets `BarcodeDatabases__Directory`. Deploys keep the files. A deploy never fills the volume, so the list stays empty until the files are uploaded and registered (below).
+- **Staging (Fly):** `fly.staging.toml` has **no** volume, on purpose (one volume is enough), so the list is empty there. To enable it, add the same `[mounts]` and `BarcodeDatabases__Directory` lines as `fly.toml`, create the volume, and follow the steps below with `-a fridgefriend-api-staging`.
+
+First fill, or refreshing the files (replace `fridgefriend-api` with the staging app name if needed):
+
+1. Create the volume once, in the same region as the machine: `fly volumes create barcode_dbs -a fridgefriend-api -r iad -s 1`. Deploy so the machine mounts it.
+2. Upload the files: `tar czf bdbs.tgz -C barcode-dbs .`, then `echo "put bdbs.tgz /data/barcode-dbs/bdbs.tgz" | fly ssh sftp shell -a fridgefriend-api`, then `fly ssh console -a fridgefriend-api -C "sh -c 'cd /data/barcode-dbs && tar xzf bdbs.tgz && rm bdbs.tgz && chmod 644 *.db'"`.
+3. Register them in that environment's database (register-only, no `--dump`): `dotnet run --project Tools/BarcodeDbBuilder -c Release -- --out barcode-dbs --db "<Npgsql connection string>"`. Use the **direct** Neon host (no `-pooler`) and the `Host=...;Database=...;Username=...;Password=...;SSL Mode=Require` format, not the `psql 'postgresql://...'` URL Neon shows.
+4. Check `GET /api/barcode-databases` with a signed-in user.
+
+If a machine still has a volume that the config no longer mounts, `fly deploy` stops and asks to detach it (`--yes`); do that by hand once, because the pipeline's deploy is non-interactive.
 
 ## OpenAPI document
 
