@@ -366,7 +366,8 @@ public class ItemsEndpointsTests : DatabaseTest
         string name = "Milk",
         string storage = "fridge",
         Guid? productTypeId = null,
-        string? openedOn = null
+        string? openedOn = null,
+        string? subcategory = null
     ) =>
         new
         {
@@ -374,6 +375,7 @@ public class ItemsEndpointsTests : DatabaseTest
             name,
             productTypeId,
             amount = "1 l",
+            subcategory,
             expiryDate = openedOn is null ? "2030-07-01" : "2030-06-20",
             bestBefore = "2030-07-01",
             openedOn,
@@ -444,6 +446,21 @@ public class ItemsEndpointsTests : DatabaseTest
         Assert.Equal(new DateOnly(2030, 6, 16), opened.OpenedOn);
         Assert.Equal(new DateOnly(2030, 6, 20), opened.ExpiryDate);
         Assert.Equal(new DateOnly(2030, 7, 1), opened.BestBefore);
+    }
+
+    [Fact]
+    public async Task Sync_KeepsTheSubcategory_AndABlankOneClearsIt()
+    {
+        var s = await CreateFridgeAsync();
+        var id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        var saved = await SyncedAsync(s, id, Synced(now.AddHours(-1), subcategory: " Gouda "));
+        Assert.Equal("Gouda", saved.Subcategory);
+        Assert.Equal("Gouda", Assert.Single(await ListAsync(s)).Subcategory);
+
+        var cleared = await SyncedAsync(s, id, Synced(now, subcategory: " "));
+        Assert.Null(cleared.Subcategory);
     }
 
     [Fact]

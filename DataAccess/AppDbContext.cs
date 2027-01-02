@@ -436,6 +436,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             item.Property(i => i.OpenedOn).HasColumnName("opened_on");
             item.Property(i => i.ChangedAt).HasColumnName("changed_at").HasDefaultValueSql("now()");
             item.Property(i => i.Comment).HasColumnName("comment");
+            item.Property(i => i.Subcategory).HasColumnName("subcategory");
             // The column only accepts 'active', 'consumed', 'expired' and 'removed'.
             item.Property(i => i.Status)
                 .HasColumnName("status")

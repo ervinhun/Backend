@@ -190,9 +190,18 @@
         "pantryDays": 730
       },
       {
+        "name": "Almond oil",
+        "pantryDays": 365,
+        "fridgeDays": 730
+      },
+      {
         "name": "Amaranth (flour, meal)",
         "pantryDays": 60,
         "freezerDays": 120
+      },
+      {
+        "name": "Avocado Oil",
+        "pantryDays": 730
       },
       {
         "name": "Baking powder",
@@ -225,12 +234,21 @@
         "pantryDays": 540
       },
       {
+        "name": "Canola oil",
+        "pantryDays": 365
+      },
+      {
         "name": "Chili powder",
         "pantryDays": 730
       },
       {
         "name": "Chocolate (unsweetened and semi-sweet, solid)",
         "pantryDays": 730
+      },
+      {
+        "name": "Chocolate syrup",
+        "pantryDays": 730,
+        "fridgeDays": 180
       },
       {
         "name": "Cinnamon extract",
@@ -253,6 +271,14 @@
         "name": "Coconut flour",
         "fridgeDays": 360,
         "freezerDays": 360
+      },
+      {
+        "name": "Coconut oil",
+        "pantryDays": 1095
+      },
+      {
+        "name": "Corn syrup",
+        "pantryDays": 1095
       },
       {
         "name": "Cornmeal (regular, degerminated)",
@@ -309,6 +335,20 @@
         "pantryDays": 1095
       },
       {
+        "name": "Genuine Maple syrup (unopened, glass)",
+        "pantryDays": 1460,
+        "fridgeDays": 3650
+      },
+      {
+        "name": "Genuine Maple syrup (unopened, plastic)",
+        "pantryDays": 730,
+        "fridgeDays": 720
+      },
+      {
+        "name": "Grapeseed oil",
+        "pantryDays": 365
+      },
+      {
         "name": "Herbs (dried)",
         "pantryDays": 730
       },
@@ -317,9 +357,17 @@
         "pantryDays": 730
       },
       {
+        "name": "Marshmallow crème",
+        "pantryDays": 150
+      },
+      {
         "name": "Millet (flour, meal)",
         "pantryDays": 30,
         "freezerDays": 60
+      },
+      {
+        "name": "Molasses",
+        "pantryDays": 730
       },
       {
         "name": "Nut oils",
@@ -337,6 +385,14 @@
         "fridgeDays": 120
       },
       {
+        "name": "Pectin",
+        "pantryDays": 30
+      },
+      {
+        "name": "Pudding mixes",
+        "pantryDays": 365
+      },
+      {
         "name": "Pure vanilla extract",
         "pantryDays": 730
       },
@@ -347,6 +403,10 @@
       },
       {
         "name": "Seasoning blends",
+        "pantryDays": 730
+      },
+      {
+        "name": "Sesame oil",
         "pantryDays": 730
       },
       {
@@ -388,6 +448,15 @@
         "pantryDays": 730
       },
       {
+        "name": "Sunflower oil",
+        "pantryDays": 365
+      },
+      {
+        "name": "Syrup",
+        "pantryDays": 365,
+        "fridgeDays": 180
+      },
+      {
         "name": "Tamarind paste",
         "pantryDays": 360,
         "fridgeDays": 90
@@ -416,6 +485,86 @@
         "pantryDays": 730,
         "fridgeDays": 120,
         "freezerDays": 180
+      }
+    ]
+  },
+  {
+    "name": "Canned & Jarred",
+    "types": [
+      {
+        "name": "Applesauce (commercial)",
+        "pantryDays": 540,
+        "fridgeDays": 10
+      },
+      {
+        "name": "Beets (pickled)",
+        "pantryDays": 365,
+        "fridgeDays": 60
+      },
+      {
+        "name": "Canned goods (high acid (such as juices, fruit, pickles, sauerkraut, tomato soup, and foods in vinegar-based sauce))",
+        "pantryDays": 540,
+        "fridgeDays": 7
+      },
+      {
+        "name": "Canned goods (low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach))",
+        "pantryDays": 1825,
+        "fridgeDays": 4
+      },
+      {
+        "name": "Coconut cream (canned)",
+        "pantryDays": 1825,
+        "fridgeDays": 4,
+        "freezerDays": 90
+      },
+      {
+        "name": "Coconut milk (canned)",
+        "pantryDays": 1825,
+        "fridgeDays": 4,
+        "freezerDays": 90
+      },
+      {
+        "name": "Fruit cocktail (canned)",
+        "pantryDays": 540
+      },
+      {
+        "name": "Milk (canned evaporated or condensed)",
+        "pantryDays": 360,
+        "fridgeDays": 5
+      },
+      {
+        "name": "Roasted red peppers (jar)",
+        "fridgeDays": 180
+      },
+      {
+        "name": "Seafood (canned)",
+        "pantryDays": 365,
+        "fridgeDays": 2
+      },
+      {
+        "name": "Sun dried tomatoes (jar)",
+        "pantryDays": 365,
+        "fridgeDays": 180
+      },
+      {
+        "name": "Tapenade",
+        "pantryDays": 270,
+        "fridgeDays": 270
+      },
+      {
+        "name": "Tomato paste",
+        "pantryDays": 810,
+        "fridgeDays": 5,
+        "freezerDays": 90
+      },
+      {
+        "name": "Tuna (canned)",
+        "pantryDays": 1095
+      },
+      {
+        "name": "Tuna (packet)",
+        "pantryDays": 540,
+        "fridgeDays": 4
       }
     ]
   },
@@ -570,6 +719,15 @@
         "name": "Milk (plain or flavored)",
         "fridgeDays": 7,
         "freezerDays": 90
+      },
+      {
+        "name": "Milk (shelf-stable)",
+        "pantryDays": 360,
+        "fridgeDays": 7
+      },
+      {
+        "name": "Milk (ultra-pasteurized)",
+        "fridgeDays": 90
       },
       {
         "name": "Mozzarella (fresh)",
@@ -885,6 +1043,10 @@
       {
         "name": "Hard liquors",
         "pantryDays": 3650
+      },
+      {
+        "name": "Instant breakfast drinks (bottled)",
+        "pantryDays": 180
       },
       {
         "name": "Juice, boxes",
@@ -1312,6 +1474,11 @@
         "freezerDays": 730
       },
       {
+        "name": "Fruits, dried (raisins, apricots, mangoes, cranberries, etc.)",
+        "pantryDays": 180,
+        "fridgeDays": 180
+      },
+      {
         "name": "Grapes",
         "pantryDays": 1,
         "fridgeDays": 7,
@@ -1421,6 +1588,10 @@
         "pantryDays": 730
       },
       {
+        "name": "Breadcrumbs (commercial)",
+        "pantryDays": 180
+      },
+      {
         "name": "Buckwheat (whole grain)",
         "pantryDays": 60,
         "freezerDays": 120
@@ -1430,8 +1601,26 @@
         "pantryDays": 360
       },
       {
+        "name": "Cereal (cook before eating (oatmeal, etc.))",
+        "pantryDays": 360
+      },
+      {
+        "name": "Cereal (ready-to-eat)",
+        "pantryDays": 360
+      },
+      {
+        "name": "Croutons",
+        "pantryDays": 180,
+        "fridgeDays": 180,
+        "freezerDays": 360
+      },
+      {
         "name": "Dry egg noodles",
         "pantryDays": 730
+      },
+      {
+        "name": "Dry stuffing mix (commercially packaged)",
+        "pantryDays": 360
       },
       {
         "name": "Farro (whole grain)",
@@ -1442,6 +1631,14 @@
         "name": "Fresh pasta",
         "fridgeDays": 2,
         "freezerDays": 60
+      },
+      {
+        "name": "Granola",
+        "pantryDays": 270
+      },
+      {
+        "name": "Grits (boxed)",
+        "pantryDays": 360
       },
       {
         "name": "Lentils (dried)",
@@ -1484,6 +1681,14 @@
       {
         "name": "Peas (dried split)",
         "pantryDays": 365
+      },
+      {
+        "name": "Polenta (shelf-stable)",
+        "fridgeDays": 7
+      },
+      {
+        "name": "Potatoes (instant)",
+        "pantryDays": 450
       },
       {
         "name": "Quinoa (cooked)",
@@ -1549,6 +1754,52 @@
         "name": "Whole wheat bread (homemade)",
         "pantryDays": 5,
         "freezerDays": 90
+      }
+    ]
+  },
+  {
+    "name": "Herbs & Spices",
+    "types": [
+      {
+        "name": "Black pepper (cracked, dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 1095
+      },
+      {
+        "name": "Black pepper (ground, dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 730
+      },
+      {
+        "name": "Cajun seasoning blend (ground, dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 730
+      },
+      {
+        "name": "Cinnamon (ground, dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 1460
+      },
+      {
+        "name": "Cumin (ground, dried, commercially bottled or purchased in bulk, opened or unopened)",
+        "pantryDays": 1460
+      },
+      {
+        "name": "Garlic powder (dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 1460
+      },
+      {
+        "name": "Mustard (dried, ground)",
+        "pantryDays": 180,
+        "freezerDays": 730
+      },
+      {
+        "name": "Nutmeg (ground, dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 1460
+      },
+      {
+        "name": "Onion powder (dried, commercially bottled or purchased in bulk)",
+        "pantryDays": 1460
+      },
+      {
+        "name": "Salt (table, plain, or iodized)",
+        "pantryDays": 3650
       }
     ]
   },
@@ -1994,16 +2245,11 @@
     ]
   },
   {
-    "name": "Pantry",
+    "name": "Nuts & Seeds",
     "types": [
       {
         "name": "Almond butter",
         "pantryDays": 365
-      },
-      {
-        "name": "Almond oil",
-        "pantryDays": 365,
-        "fridgeDays": 730
       },
       {
         "name": "Almonds (no shell)",
@@ -2018,54 +2264,6 @@
         "freezerDays": 600
       },
       {
-        "name": "Applesauce (commercial)",
-        "pantryDays": 540,
-        "fridgeDays": 10
-      },
-      {
-        "name": "Avocado Oil",
-        "pantryDays": 730
-      },
-      {
-        "name": "Bacon bits (imitation)",
-        "pantryDays": 365
-      },
-      {
-        "name": "Beets (pickled)",
-        "pantryDays": 365,
-        "fridgeDays": 60
-      },
-      {
-        "name": "Black pepper (cracked, dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 1095
-      },
-      {
-        "name": "Black pepper (ground, dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 730
-      },
-      {
-        "name": "Breadcrumbs (commercial)",
-        "pantryDays": 180
-      },
-      {
-        "name": "Cajun seasoning blend (ground, dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 730
-      },
-      {
-        "name": "Canned goods (high acid (such as juices, fruit, pickles, sauerkraut, tomato soup, and foods in vinegar-based sauce))",
-        "pantryDays": 540,
-        "fridgeDays": 7
-      },
-      {
-        "name": "Canned goods (low acid (such as meat, poultry, fish, gravy, stew, soups, beans, carrots, corn, pasta, peas, potatoes, spinach))",
-        "pantryDays": 1825,
-        "fridgeDays": 4
-      },
-      {
-        "name": "Canola oil",
-        "pantryDays": 365
-      },
-      {
         "name": "Cashew butter",
         "pantryDays": 90
       },
@@ -2076,77 +2274,8 @@
         "freezerDays": 360
       },
       {
-        "name": "Cereal (cook before eating (oatmeal, etc.))",
-        "pantryDays": 360
-      },
-      {
-        "name": "Cereal (ready-to-eat)",
-        "pantryDays": 360
-      },
-      {
-        "name": "Cereal or granola bars",
-        "pantryDays": 360
-      },
-      {
         "name": "Chia seeds",
         "pantryDays": 540
-      },
-      {
-        "name": "Chocolate (bars, candy)",
-        "pantryDays": 365
-      },
-      {
-        "name": "Chocolate spread",
-        "pantryDays": 365
-      },
-      {
-        "name": "Chocolate syrup",
-        "pantryDays": 730,
-        "fridgeDays": 180
-      },
-      {
-        "name": "Cinnamon (ground, dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 1460
-      },
-      {
-        "name": "Coconut cream (canned)",
-        "pantryDays": 1825,
-        "fridgeDays": 4,
-        "freezerDays": 90
-      },
-      {
-        "name": "Coconut milk (canned)",
-        "pantryDays": 1825,
-        "fridgeDays": 4,
-        "freezerDays": 90
-      },
-      {
-        "name": "Coconut oil",
-        "pantryDays": 1095
-      },
-      {
-        "name": "Corn syrup",
-        "pantryDays": 1095
-      },
-      {
-        "name": "Crackers",
-        "pantryDays": 240,
-        "fridgeDays": 120,
-        "freezerDays": 120
-      },
-      {
-        "name": "Croutons",
-        "pantryDays": 180,
-        "fridgeDays": 180,
-        "freezerDays": 360
-      },
-      {
-        "name": "Cumin (ground, dried, commercially bottled or purchased in bulk, opened or unopened)",
-        "pantryDays": 1460
-      },
-      {
-        "name": "Dry stuffing mix (commercially packaged)",
-        "pantryDays": 360
       },
       {
         "name": "Edamame (salted, dry roasted, out of pod)",
@@ -2163,106 +2292,16 @@
         "pantryDays": 730
       },
       {
-        "name": "Fruit cocktail (canned)",
-        "pantryDays": 540
-      },
-      {
-        "name": "Fruits, dried (raisins, apricots, mangoes, cranberries, etc.)",
-        "pantryDays": 180,
-        "fridgeDays": 180
-      },
-      {
-        "name": "Garlic powder (dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 1460
-      },
-      {
-        "name": "Genuine Maple syrup (unopened, glass)",
-        "pantryDays": 1460,
-        "fridgeDays": 3650
-      },
-      {
-        "name": "Genuine Maple syrup (unopened, plastic)",
-        "pantryDays": 730,
-        "fridgeDays": 720
-      },
-      {
-        "name": "Graham cracker/animal cracker",
-        "pantryDays": 270
-      },
-      {
-        "name": "Granola",
-        "pantryDays": 270
-      },
-      {
-        "name": "Grapeseed oil",
-        "pantryDays": 365
-      },
-      {
-        "name": "Grits (boxed)",
-        "pantryDays": 360
-      },
-      {
-        "name": "Gummy (fruit) snacks",
-        "pantryDays": 270
-      },
-      {
-        "name": "Instant breakfast drinks (bottled)",
-        "pantryDays": 180
-      },
-      {
         "name": "Macadamias (no shell)",
         "pantryDays": 28,
         "fridgeDays": 360,
         "freezerDays": 720
       },
       {
-        "name": "Marshmallow crème",
-        "pantryDays": 150
-      },
-      {
-        "name": "Marshmallows",
-        "pantryDays": 365
-      },
-      {
-        "name": "Milk (canned evaporated or condensed)",
-        "pantryDays": 360,
-        "fridgeDays": 5
-      },
-      {
-        "name": "Milk (shelf-stable)",
-        "pantryDays": 360,
-        "fridgeDays": 7
-      },
-      {
-        "name": "Milk (ultra-pasteurized)",
-        "fridgeDays": 90
-      },
-      {
-        "name": "Molasses",
-        "pantryDays": 730
-      },
-      {
-        "name": "Mushrooms (dried)",
-        "pantryDays": 730
-      },
-      {
-        "name": "Mustard (dried, ground)",
-        "pantryDays": 180,
-        "freezerDays": 730
-      },
-      {
-        "name": "Nutmeg (ground, dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 1460
-      },
-      {
         "name": "Nuts (jars or cans)",
         "pantryDays": 365,
         "fridgeDays": 180,
         "freezerDays": 360
-      },
-      {
-        "name": "Onion powder (dried, commercially bottled or purchased in bulk)",
-        "pantryDays": 1460
       },
       {
         "name": "Peanut butter (commercial)",
@@ -2307,10 +2346,6 @@
         "freezerDays": 720
       },
       {
-        "name": "Pectin",
-        "pantryDays": 30
-      },
-      {
         "name": "Pine nuts",
         "pantryDays": 21,
         "fridgeDays": 90,
@@ -2321,42 +2356,6 @@
         "pantryDays": 21,
         "fridgeDays": 360,
         "freezerDays": 720
-      },
-      {
-        "name": "Polenta (shelf-stable)",
-        "fridgeDays": 7
-      },
-      {
-        "name": "Popcorn (commercially popped in bags)",
-        "pantryDays": 90
-      },
-      {
-        "name": "Popcorn (dry kernels in jar)",
-        "pantryDays": 730
-      },
-      {
-        "name": "Popcorn (microwave packets)",
-        "pantryDays": 360
-      },
-      {
-        "name": "Pork rinds",
-        "pantryDays": 120
-      },
-      {
-        "name": "Potato chips",
-        "pantryDays": 60
-      },
-      {
-        "name": "Potatoes (instant)",
-        "pantryDays": 450
-      },
-      {
-        "name": "Pretzels",
-        "pantryDays": 270
-      },
-      {
-        "name": "Pudding mixes",
-        "pantryDays": 365
       },
       {
         "name": "Pumpkin seeds (raw, in-shell)",
@@ -2381,38 +2380,8 @@
         "fridgeDays": 28
       },
       {
-        "name": "Roasted red peppers (jar)",
-        "fridgeDays": 180
-      },
-      {
-        "name": "Salt (table, plain, or iodized)",
-        "pantryDays": 3650
-      },
-      {
-        "name": "Seafood (canned)",
-        "pantryDays": 365,
-        "fridgeDays": 2
-      },
-      {
-        "name": "Sesame oil",
-        "pantryDays": 730
-      },
-      {
         "name": "Sesame seeds",
         "pantryDays": 1825
-      },
-      {
-        "name": "Soup mixes (dry bouillon)",
-        "pantryDays": 365
-      },
-      {
-        "name": "Sun dried tomatoes (jar)",
-        "pantryDays": 365,
-        "fridgeDays": 180
-      },
-      {
-        "name": "Sunflower oil",
-        "pantryDays": 365
       },
       {
         "name": "Sunflower seeds (raw, unsalted, no shell)",
@@ -2422,39 +2391,6 @@
         "name": "Sunflower seeds (roasted, no shell)",
         "pantryDays": 360,
         "fridgeDays": 240
-      },
-      {
-        "name": "Sweets (hard candy, toffee)",
-        "pantryDays": 365
-      },
-      {
-        "name": "Syrup",
-        "pantryDays": 365,
-        "fridgeDays": 180
-      },
-      {
-        "name": "Tapenade",
-        "pantryDays": 270,
-        "fridgeDays": 270
-      },
-      {
-        "name": "Toaster pastries",
-        "pantryDays": 360
-      },
-      {
-        "name": "Tomato paste",
-        "pantryDays": 810,
-        "fridgeDays": 5,
-        "freezerDays": 90
-      },
-      {
-        "name": "Tuna (canned)",
-        "pantryDays": 1095
-      },
-      {
-        "name": "Tuna (packet)",
-        "pantryDays": 540,
-        "fridgeDays": 4
       },
       {
         "name": "Walnuts (shell or no shell)",
@@ -2647,6 +2583,10 @@
         "pantryDays": 3650
       },
       {
+        "name": "Bacon bits (imitation)",
+        "pantryDays": 365
+      },
+      {
         "name": "Bacon grease",
         "fridgeDays": 180,
         "freezerDays": 360
@@ -2830,6 +2770,10 @@
         "pantryDays": 730
       },
       {
+        "name": "Soup mixes (dry bouillon)",
+        "pantryDays": 365
+      },
+      {
         "name": "Soy sauce or teriyaki sauce",
         "pantryDays": 1095,
         "fridgeDays": 30
@@ -2869,6 +2813,73 @@
       {
         "name": "Worcestershire sauce",
         "pantryDays": 365
+      }
+    ]
+  },
+  {
+    "name": "Snacks & Sweets",
+    "types": [
+      {
+        "name": "Cereal or granola bars",
+        "pantryDays": 360
+      },
+      {
+        "name": "Chocolate (bars, candy)",
+        "pantryDays": 365
+      },
+      {
+        "name": "Chocolate spread",
+        "pantryDays": 365
+      },
+      {
+        "name": "Crackers",
+        "pantryDays": 240,
+        "fridgeDays": 120,
+        "freezerDays": 120
+      },
+      {
+        "name": "Graham cracker/animal cracker",
+        "pantryDays": 270
+      },
+      {
+        "name": "Gummy (fruit) snacks",
+        "pantryDays": 270
+      },
+      {
+        "name": "Marshmallows",
+        "pantryDays": 365
+      },
+      {
+        "name": "Popcorn (commercially popped in bags)",
+        "pantryDays": 90
+      },
+      {
+        "name": "Popcorn (dry kernels in jar)",
+        "pantryDays": 730
+      },
+      {
+        "name": "Popcorn (microwave packets)",
+        "pantryDays": 360
+      },
+      {
+        "name": "Pork rinds",
+        "pantryDays": 120
+      },
+      {
+        "name": "Potato chips",
+        "pantryDays": 60
+      },
+      {
+        "name": "Pretzels",
+        "pantryDays": 270
+      },
+      {
+        "name": "Sweets (hard candy, toffee)",
+        "pantryDays": 365
+      },
+      {
+        "name": "Toaster pastries",
+        "pantryDays": 360
       }
     ]
   },
@@ -3077,6 +3088,10 @@
         "name": "Mushrooms",
         "fridgeDays": 7,
         "freezerDays": 360
+      },
+      {
+        "name": "Mushrooms (dried)",
+        "pantryDays": 730
       },
       {
         "name": "Okra",

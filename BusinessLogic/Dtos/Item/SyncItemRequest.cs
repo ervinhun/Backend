@@ -21,6 +21,10 @@ public class SyncItemRequest
     [StringLength(50)]
     public string? Amount { get; set; }
 
+    /// <summary>What the user calls it within its type, such as "Gouda". Missing or empty clears it.</summary>
+    [StringLength(50)]
+    public string? Subcategory { get; set; }
+
     /// <summary>The day it must be eaten by, which opening it may have moved forward.</summary>
     [Required]
     public DateOnly? ExpiryDate { get; set; }
