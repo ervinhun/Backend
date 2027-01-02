@@ -2,9 +2,11 @@ using BusinessLogic.Dtos.Item;
 using BusinessLogic.Exceptions;
 using BusinessLogic.Interfaces;
 using BusinessLogic.Mappers;
+using BusinessLogic.Options;
 using DataAccess.Entities;
 using DataAccess.Interfaces;
 using DataAccess.Models.Item;
+using Microsoft.Extensions.Options;
 
 namespace BusinessLogic.Services;
 
@@ -17,7 +19,8 @@ public class ItemService(
     IContainerRepository containers,
     IFridgeRepository fridges,
     IProductCatalogRepository catalog,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    IOptions<RetentionOptions> retention
 ) : IItemService
 {
     private const string FridgeNotFoundMessage = "Fridge not found.";
@@ -180,6 +183,7 @@ public class ItemService(
                 request.OpenedOn,
                 changedAt > now ? now : changedAt
             ),
+            now.AddDays(-retention.Value.PurgeAfterDays),
             ct
         );
 

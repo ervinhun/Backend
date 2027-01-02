@@ -1,9 +1,11 @@
 using BusinessLogic.Dtos.Item;
 using BusinessLogic.Exceptions;
+using BusinessLogic.Options;
 using BusinessLogic.Services;
 using DataAccess.Entities;
 using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Tests.Database;
 
@@ -20,7 +22,8 @@ public class ItemServiceTests(PostgresFixture database) : DatabaseTest(database)
             new ContainerRepository(Database.CreateDbContext()),
             new FridgeRepository(Database.CreateDbContext(), new FakeTimeProvider(Now)),
             new ProductCatalogRepository(Database.CreateDbContext(), TimeProvider.System),
-            new FakeTimeProvider(Now)
+            new FakeTimeProvider(Now),
+            Options.Create(new RetentionOptions())
         );
 
     private record Setup(Fridge Fridge, Container Container, User Owner);

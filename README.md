@@ -87,6 +87,10 @@ One pass over the dump writes `products(code, name, quantity, product_type)` per
 
 **Deployment:** `docker-compose.yml` mounts `./barcode-dbs`. `fly.toml` does not: before releasing, create a Fly volume, mount it at `/data/barcode-dbs`, set `BarcodeDatabases__Directory` to that path, copy the built files onto it and run the builder (or `--out` register-only) against the production database. Until then the list is empty there.
 
+## Deleted data
+
+Deleting an item, container, fridge or fridge member only sets `deleted_at`. `DataPurgeWorker` removes those rows for good once they are older than `Retention__PurgeAfterDays` (default 30, the period the privacy policy promises): 30 seconds after the API starts, then every 24 hours while it stays up. Fly machines that stop when idle therefore purge on each start. Several instances are safe: a Postgres advisory lock lets only one purge at a time. A phone that syncs an item the server no longer knows, last changed before the cutoff, gets 410 Gone, so an item purged while the phone was offline doesn't come back.
+
 ## OpenAPI document
 
 Every build writes [`openapi/FridgeFriend.json`](openapi/FridgeFriend.json). The app generates its API client from it with `swagger_parser`, so commit it with any change to an endpoint or DTO. If a PR's copy is out of date, CI commits the rebuilt file to the PR branch, so pull before pushing again. Each operation id is the controller action's name (`Login` → `AuthClient.login`), so action names must be unique across controllers — the build fails otherwise.

@@ -543,6 +543,23 @@ public class ItemsEndpointsTests : DatabaseTest
     }
 
     [Fact]
+    public async Task Sync_OfAnUnknownItemLastChangedBeforeTheRetentionPeriod_Returns410_AndAddsNothing()
+    {
+        // It may be an item that was deleted and purged while this phone was offline.
+        var s = await CreateFridgeAsync();
+
+        var response = await SyncAsync(
+            s,
+            s.Owner,
+            Guid.NewGuid(),
+            Synced(DateTimeOffset.UtcNow.AddDays(-31))
+        );
+
+        await AssertProblemAsync(response, StatusCodes.Status410Gone);
+        Assert.Empty(await ListAsync(s));
+    }
+
+    [Fact]
     public async Task Sync_OfAnItemInAnotherFridge_Returns410_AndLeavesIt()
     {
         var s = await CreateFridgeAsync();
