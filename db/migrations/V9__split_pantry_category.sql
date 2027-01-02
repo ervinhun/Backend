@@ -169,6 +169,12 @@ WHERE category_id = (SELECT id FROM product_categories WHERE name = 'Pantry')
     'Mushrooms (dried)'
   );
 
+-- Food already saved follows its type, so none is left in the deleted Pantry category.
+UPDATE items AS i SET category_id = t.category_id
+FROM product_types AS t
+WHERE i.product_type_id = t.id
+  AND i.category_id = (SELECT id FROM product_categories WHERE name = 'Pantry');
+
 -- Only if nothing is left in it, e.g. a type someone added by hand.
 UPDATE product_categories SET deleted_at = now()
 WHERE name = 'Pantry' AND deleted_at IS NULL
